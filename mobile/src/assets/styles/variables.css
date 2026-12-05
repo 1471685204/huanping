@@ -1,0 +1,83 @@
+/*
+ * 全局视觉变量（2026-12-04 统一改版）
+ * 规则见项目根目录「视觉规范.md」：页面里只用这里的颜色变量，不写死色值。
+ * 换主色只改 --primary-color / --primary-light 两行。
+ */
+:root {
+  /* 主题色 */
+  --primary-color: #1171f8;
+  --primary-light: #e8f3ff; /* 主色浅底：选中态、提示条 */
+  --success-color: #00b42a;
+  --warning-color: #ff7d00;
+  --warning-light: #fff7e8; /* 警告浅底：定制要求、提示标签 */
+  --danger-color: #f53f3f; /* 价格、金额、错误统一用这个 */
+  --info-color: var(--primary-color);
+
+  /* 文字色：只用这一套灰 */
+  --text-primary: #1d2129; /* 标题、正文、值 */
+  --text-secondary: #4e5969; /* 次要正文 */
+  --text-tertiary: #86909c; /* 字段名、辅助信息、时间 */
+  --text-disabled: #86909c; /* 旧名，等同 tertiary */
+  --text-placeholder: #c9cdd4; /* 占位提示、未到达状态 */
+
+  /* 背景色 */
+  --bg-page: #f2f3f5; /* 页面底色（卡片之间的灰缝） */
+  --bg-card: #ffffff;
+  --bg-fill: #f7f8fa; /* 卡片内的浅灰块：表头、规格底、图片占位 */
+
+  /* 线 */
+  --border-color: #e5e6eb; /* 输入框、标签描边 */
+  --line-color: #f2f3f5; /* 卡片内分隔线 */
+
+  /* 间距 */
+  --spacing-xs: 0.107rem; /* 4px */
+  --spacing-sm: 0.213rem; /* 8px */
+  --spacing-md: 0.427rem; /* 16px */
+  --spacing-lg: 0.64rem; /* 24px */
+  --spacing-xl: 0.853rem; /* 32px */
+
+  /* 圆角 */
+  --radius-sm: 0.107rem; /* 4px */
+  --radius-md: 0.213rem; /* 8px */
+  --radius-lg: 0.427rem; /* 16px */
+}
+
+/* Vant 主题：让组件和自己写的部分用同一套颜色、字号 */
+:root:root {
+  --van-primary-color: var(--primary-color);
+  --van-success-color: var(--success-color);
+  --van-warning-color: var(--warning-color);
+  --van-danger-color: var(--danger-color);
+
+  --van-text-color: var(--text-primary);
+  --van-text-color-2: var(--text-tertiary);
+  --van-text-color-3: var(--text-placeholder);
+  --van-border-color: var(--line-color);
+  --van-background: var(--bg-page);
+  --van-background-2: var(--bg-card);
+  --van-active-color: var(--bg-fill);
+
+  /* 列表行：14px 正文，行高放松一点 */
+  --van-cell-font-size: 14px;
+  --van-cell-line-height: 22px;
+  --van-cell-vertical-padding: 12px;
+  --van-cell-label-font-size: 12px;
+  --van-cell-label-color: var(--text-tertiary);
+  --van-cell-value-color: var(--text-primary);
+
+  /* 分组：白色圆角卡片，标题加粗深色（照 1688） */
+  --van-cell-group-inset-radius: 8px;
+  --van-cell-group-inset-padding: 0 12px;
+  --van-cell-group-title-color: var(--text-primary);
+  --van-cell-group-title-font-size: 16px;
+  --van-cell-group-inset-title-padding: 16px 16px 8px 12px;
+
+  --van-nav-bar-title-font-size: 16px;
+  --van-nav-bar-title-text-color: var(--text-primary);
+  --van-tabbar-item-active-color: var(--primary-color);
+  --van-tabbar-item-text-color: var(--text-tertiary);
+  --van-button-default-height: 40px;
+  --van-button-normal-font-size: 14px;
+  --van-tag-font-size: 12px;
+  --van-field-placeholder-text-color: var(--text-placeholder);
+}
