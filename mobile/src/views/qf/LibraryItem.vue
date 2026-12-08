@@ -174,11 +174,14 @@ const save = () => {
 
 <style scoped>
 .page { min-height: 100vh; background: var(--bg-page); padding-bottom: 30px; }
+/* 顶部商品卡：v4 白卡片 12 圆角、左右留 12（之前贴在灰底上） */
+.page :deep(.van-card) { margin: 12px 12px 0; padding: 12px 16px; border-radius: var(--radius-card); background: var(--bg-card); }
+.page :deep(.van-card__title) { font-size: 15px; line-height: 22px; font-weight: 600; }
 .up { display: flex; align-items: center; gap: 12px; padding: 8px 16px 4px; }
-.hint { font-size: 12px; color: var(--text-tertiary); }
+.hint { font-size: 13px; color: var(--text-tertiary); }
 .btn { margin: 24px 16px; }
-.chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 16px 12px; background: #fff; }
-.chips-lbl { font-size: 12px; color: var(--text-tertiary); }
-.chip { font-size: 12px; padding: 4px 12px; border-radius: 14px; border: 1px solid var(--border-color); color: var(--text-secondary); }
+.chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 16px 12px; background: var(--bg-card); }
+.chips-lbl { font-size: 13px; color: var(--text-tertiary); }
+.chip { font-size: 13px; padding: 4px 12px; border-radius: var(--radius-pill); color: var(--text-secondary); }
 .chip.on { border-color: var(--primary-color); color: var(--primary-color); background: var(--primary-light); }
 </style>

@@ -6,6 +6,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { getToken } from '@/utils/storage'
 import { useDemoStore } from '@/stores/demoStore'
+import { stateOf } from '../../../shared/qfAccountState.js'
 
 const tab = (title) => ({ title, requiresAuth: true, needApproved: true, keepAlive: false, showTabbar: true })
 const page = (title, needApproved = true) => ({ title, requiresAuth: true, needApproved, keepAlive: false, showTabbar: false })
@@ -41,7 +42,8 @@ router.beforeEach(async (to) => {
   document.title = `${to.meta.title || ''} - 奇峰机车配件`
   const store = useDemoStore()
   await store.ready // 先从共享接口拉到最新数据（含后台审核结果）再判断
-  const logged = !!getToken() && !!store.user
+  // 被后台停用的账户（12-07）按没登录处理，刷新时直接回登录页，不先闪进首页
+  const logged = !!getToken() && !!store.user && stateOf(store.user) !== 'disabled'
   if (to.meta.requiresAuth && !logged) return { path: '/login', query: { redirect: to.fullPath } }
   if (to.path === '/login' && logged) return store.isApproved ? '/category' : '/pending'
   if (to.meta.needApproved && !store.isApproved) return '/pending'

@@ -4,7 +4,7 @@
   销账（电汇手续费、尾款抹零）只能对应一张账单，原因必填；改核销时金额、日期不能改
 -->
 <template>
-  <ElDialog :model-value="modelValue" :title="title" width="760px" @update:model-value="(v) => emit('update:modelValue', v)">
+  <ElDialog :model-value="modelValue" class="qf-dialog" :title="title" width="760px" @update:model-value="(v) => emit('update:modelValue', v)">
     <ElForm label-width="96px">
       <ElRow :gutter="12">
         <ElCol :span="12"><ElFormItem label="客户" required>

@@ -1,0 +1,101 @@
+/*
+ * 新增 / 编辑商品页样式（12-07 起 edit.vue 的 <style> 全部搬到这里，保持 edit.vue ≤ 500 行）
+ * 由 edit.vue 用 <style scoped src="./edit-comfort.css"> 引入；只管样式，不涉及逻辑
+ */
+
+/* ---------- 基础（原 edit.vue <style>，原样搬来） ---------- */
+.muted { color: var(--el-text-color-placeholder); font-size: 13px; }
+.muted.inline { line-height: 32px; }
+.id { font-size: 12px; font-variant-numeric: tabular-nums; }
+.tip-line { width: 100%; font-size: 12px; line-height: 18px; color: var(--el-text-color-secondary); margin-bottom: 8px; }
+.tip-line a { color: var(--el-color-primary); cursor: pointer; }
+.imgs { display: flex; flex-wrap: wrap; gap: 10px; }
+.img-box { width: 104px; }
+.img { width: 104px; height: 104px; border-radius: var(--qf-r-ctrl); display: block; object-fit: cover; background: var(--qf-bg-th); }
+.img-ops { display: flex; justify-content: space-between; font-size: 12px; margin-top: 4px; }
+.img-ops span { cursor: pointer; color: var(--el-color-primary); }
+.img-ops .first { cursor: default; color: var(--el-text-color-secondary); }
+.img-ops .del { color: var(--el-color-danger); }
+.add { width: 104px; height: 104px; border: 1px dashed var(--ui-border); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--el-text-color-secondary); cursor: pointer; }
+.add:hover { border-color: var(--el-color-primary); color: var(--el-color-primary); }
+.sku-img { position: relative; width: 44px; height: 44px; }
+.sku-img .el-image { width: 44px; height: 44px; border-radius: 4px; }
+.sku-img .x { position: absolute; top: -6px; right: -6px; width: 16px; height: 16px; line-height: 16px; border-radius: 50%; background: var(--el-color-danger); color: #fff; font-size: 12px; text-align: center; cursor: pointer; }
+.sku-add { width: 44px; height: 44px; border: 1px dashed var(--el-border-color); border-radius: var(--qf-r-ctrl); background: var(--qf-bg-card); line-height: 42px; text-align: center; color: var(--el-text-color-secondary); cursor: pointer; }
+.size { display: flex; gap: 4px; }
+.size .el-input-number { width: 64px; }
+.unit { margin-left: 6px; color: var(--qf-text-3); font-size: var(--qf-fs-sm); white-space: nowrap; }
+/* 输入框 + 单位同一行，输入框占满剩下的宽度 */
+.with-unit { display: flex; align-items: center; width: 100%; }
+.with-unit .el-input-number { flex: 1; min-width: 0; }
+/* 数字输入一律右对齐、等宽（每箱数量、现货出货天数等） */
+.sec :deep(.num-in .el-input__inner) { text-align: right; font-variant-numeric: tabular-nums; }
+/* 独立编辑页：左表单 + 右预览；顶部吸顶锚点导航，底部吸底保存栏 */
+.edit-page { padding-bottom: 0; }
+.cols { display: flex; gap: 20px; align-items: flex-start; }
+.main { flex: 1; min-width: 0; }
+.nav { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 4px; padding: 10px 20px; margin-bottom: var(--qf-sp-4); background: var(--qf-bg-card); border-radius: var(--qf-r-card); }
+.nav-t { color: var(--qf-text-1); font-size: var(--qf-fs-lg); font-weight: 600; margin-right: var(--qf-sp-4); }
+/* 锚点：14px 次要色，悬停浅灰底 */
+.nav a { padding: 5px 12px; border-radius: var(--qf-r-ctrl); font-size: var(--qf-fs-md); color: var(--qf-text-2); cursor: pointer; }
+.nav a:hover { background: var(--qf-bg-th); color: var(--qf-text-1); }
+/* 「‹ 重选品类」：蓝色文字链接，贴着标题左边 */
+.nav a.back { margin-right: 4px; padding-left: 0; color: var(--el-color-primary); }
+.nav a.back:hover { background: none; }
+.sec { margin-bottom: var(--qf-sp-4); scroll-margin-top: 72px; border-radius: var(--qf-r-card); overflow: hidden; }
+.sec-h { display: flex; justify-content: space-between; align-items: center; }
+/* 分区头右侧的说明和链接用常规字重（卡片头整体是 600，原来跟着加粗了） */
+.sec-h .muted, .sec-h .link { font-size: var(--qf-fs-sm); font-weight: 400; }
+.req { font-style: normal; font-size: 12px; font-weight: normal; color: var(--el-color-danger); margin-left: 6px; }
+.side-link { margin-left: 10px; white-space: nowrap; }
+/* 下拉 + 「管理」链接同一行：下拉让出链接的宽度（原来下拉 100% 把「管理」挤到下一行） */
+.sec :deep(.el-form-item__content:has(> .side-link)) { flex-wrap: nowrap; }
+.sec :deep(.el-form-item__content:has(> .side-link) > .el-select) { flex: 1; min-width: 0; }
+/* 左边距 = 表单 label 宽 100，和输入框左边对齐 */
+.vis-sum { font-size: var(--qf-fs-sm); color: var(--qf-text-2); margin: -6px 0 12px 100px; }
+.vis-sum b { color: var(--el-color-primary); }
+.warn-t { color: var(--el-color-danger); }
+.link { font-size: 13px; color: var(--el-color-primary); cursor: pointer; }
+/*
+ * 吸底保存栏：原来 position: fixed 铺满整个窗口，盖住了左侧菜单底部。
+ * 改成 sticky 贴在内容区底部、宽度和上面的卡片一样，白卡圆角 12（12-08）
+ */
+.foot { position: sticky; bottom: var(--qf-sp-4); z-index: 10; display: flex; align-items: center; justify-content: flex-end; gap: var(--qf-sp-3); margin-top: var(--qf-sp-4); padding: var(--qf-sp-3) var(--qf-sp-5); background: var(--qf-bg-card); border-radius: var(--qf-r-card); box-shadow: 0 -4px 16px rgb(0 0 0 / 6%); }
+
+/* ---------- UI 规范 V3 ---------- */
+
+/* 分区卡片头：白底、无分割线，标题 16/600 左侧 3px 短蓝条（和规格展开面板的蓝条一致） */
+.sec :deep(.el-card__header) { padding: var(--qf-sp-5) var(--qf-sp-5) 0; background: var(--qf-bg-card); border-bottom: 0; }
+.sec :deep(.el-card__body) { padding: var(--qf-sp-4) var(--qf-sp-5) var(--qf-sp-5); }
+.sec-t { display: inline-flex; align-items: center; gap: 10px; font-size: var(--qf-fs-lg); font-weight: 600; color: var(--qf-text-1); }
+.sec-t::before { content: ""; width: 3px; height: 16px; border-radius: 2px; background: var(--qf-primary); }
+
+/* 表单：标签次要色常规字重，项与项之间 20 */
+.sec :deep(.el-form-item) { margin-bottom: 20px; }
+.sec :deep(.el-form-item__label) { color: var(--qf-text-2); font-weight: 400; }
+
+/*
+ * 规格：每个规格一张浅灰卡片、两行排（12-07 照 Gemini 稿，1440 下不横向滚动）
+ * 第一行列宽和表头 .sku-head 共用一套 grid：图 44 / 规格名 自适应 / SKU ID 112 / 编码 120 / 普通价 96 / VIP 价 96 / 删除 40
+ */
+.sku-head, .sku-r1 { display: grid; grid-template-columns: 44px minmax(120px, 1fr) 112px 120px 96px 96px 40px; gap: 8px; align-items: center; }
+.sku-head { padding: 0 12px 8px; color: var(--qf-text-3); font-size: var(--qf-fs-xs); font-weight: 500; }
+.sku-head .r { text-align: right; }
+/* 每个规格一张浅灰卡，无描边、圆角 8 */
+.sku-card { margin-bottom: var(--qf-sp-3); padding: var(--qf-sp-3); border-radius: var(--qf-r-block); background: var(--qf-bg-th); }
+.sku-r2 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--qf-sp-2); margin-top: var(--qf-sp-3); padding-top: var(--qf-sp-3); border-top: 1px solid var(--qf-divider); }
+.sku-r2 .lbl { display: inline-flex; align-items: center; gap: 2px; color: var(--qf-text-3); font-size: var(--qf-fs-xs); white-space: nowrap; }
+.sku-r2 .push { margin-left: auto; }
+.sku-r2 .num-in { width: 88px; }
+.sku-id { overflow: hidden; color: var(--qf-text-2); font-size: var(--qf-fs-xs); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.stock-ro { min-width: 88px; color: var(--qf-text-1); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.sku-r1 :deep(.el-input-number), .sku-r1 :deep(.el-input) { width: 100%; }
+
+/* 数字输入右对齐、等宽（价格 / 库存 / 库存预警）；尺寸 4 格居中。第二行输入框和第一行同高 32（原来是 small 28，两行高低不齐） */
+.sku-card :deep(.num-in .el-input__inner) { text-align: right; font-variant-numeric: tabular-nums; }
+.sku-card :deep(.size .el-input__inner) { text-align: center; font-weight: 400; }
+
+/* VIP 价输入框字用品牌蓝，和普通价区分 */
+.sku-card :deep(.vip-in .el-input__inner) { color: var(--qf-vip); }
+/* 「+ 添加规格」做成浅蓝虚线通栏按钮 */
+.add-sku { width: 100%; margin-top: var(--qf-sp-4); border-style: dashed; border-color: var(--qf-primary-border); color: var(--qf-primary); }

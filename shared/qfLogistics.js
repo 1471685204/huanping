@@ -47,7 +47,8 @@ export function stageOf(sh) {
   if (sh.logistics && last && DONE_NODES.includes(last.node)) return { key: 'done', text: last.node, type: 'success' }
   if (sh.logistics) return { key: 'sent', text: last?.node && last.node !== '已发货' ? last.node : '已发货', type: 'success' }
   if (sh.handover) return { key: 'handed', text: '已交货代，待开船', type: 'primary' }
-  return { key: 'wait', text: '待交接', type: 'warning' }
+  // 12-07 用户：「交接」改叫「登记物流」
+  return { key: 'wait', text: '待登记物流', type: 'warning' }
 }
 
 /**

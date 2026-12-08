@@ -25,8 +25,10 @@ export const qfRoutes: AppRouteRecord[] = [
       // 新增 / 编辑商品独立页面（2026-12-04 用户要求，不再用弹窗）
       { path: 'edit/:id?', name: 'QfProductEdit', component: () => import('@/views/qf/product/edit.vue'), meta: { title: '新增 / 编辑商品', isHide: true, keepAlive: false, activePath: '/product/list' } },
       { path: 'category', name: 'QfCategory', component: () => import('@/views/qf/category/index.vue'), meta: { title: '分类维护', keepAlive: false } },
-      // 品类字段配置：按品类配「品类参数」（2026-12-04 用户定，从分类维护的弹窗单独拿出来）
-      { path: 'fields', name: 'QfCategoryFields', component: () => import('@/views/qf/category/fields.vue'), meta: { title: '品类字段配置', keepAlive: false } },
+      // 国家/地区：内置 ISO 字典，后台只开关开放注册 / 可售卖、排序、汇率（2026-12-07 用户定）
+      { path: 'regions', name: 'QfRegions', component: () => import('@/views/qf/category/regions.vue'), meta: { title: '国家/地区', keepAlive: false } },
+      // 品类字段配置 12-07 并进「分类维护」（左品类、右字段），旧地址 /product/fields 转到分类维护，带上 ?cat=
+      { path: 'fields', name: 'QfCategoryFields', redirect: (to) => ({ path: '/product/category', query: to.query }), meta: { title: '品类字段配置', isHide: true } },
       // 运费模板：按国家设运费（2026-12-04 用户定）
       { path: 'ship', name: 'QfShipTemplate', component: () => import('@/views/qf/product/ship.vue'), meta: { title: '运费模板', keepAlive: false } }
     ]

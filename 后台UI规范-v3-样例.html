@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>后台 UI 规范 V3 样例 · 商品列表</title>
+<style>
+:root{color-scheme:light;
+--qf-bg-page:#f7f9fc;--qf-bg-card:#fff;--qf-bg-tint:#f0f6ff;--qf-border-tint:#dae9ff;--qf-bg-th:#f8f9fb;--qf-bg-hover:#f7faff;
+--qf-bg-menu-hover:#eef2f8;--qf-bg-menu-active:linear-gradient(90deg,#d9e7ff,#eef4fd);
+--qf-text-1:#252931;--qf-text-2:#565960;--qf-text-3:#898b8f;--qf-text-4:#bdbfc3;
+--qf-primary:#1966ff;--qf-primary-strong:#0055ff;--qf-primary-hover:#4785ff;--qf-primary-bg:#ebf3ff;--qf-primary-border:#b8d0ff;--qf-vip:#0e42d2;
+--qf-warning:#ff5c00;--qf-warning-bg:#fff2eb;--qf-danger:#ff4050;--qf-danger-bg:#fff0f1;--qf-dot-gray:#bfbfbf;--qf-success:#00b42a;
+--qf-border:#dddee2;--qf-divider:#eeeff1;--qf-r-card:12px;--qf-r-block:8px;--qf-r-ctrl:6px;--qf-r-tag:4px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/22px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;color:var(--qf-text-1);
+background:linear-gradient(180deg,#eef4fc 0,#f7f9fc 120px) var(--qf-bg-page);min-width:1440px}
+a{color:var(--qf-primary);text-decoration:none;cursor:pointer}
+.top{height:64px;display:flex;align-items:center;padding:0 24px;gap:40px}
+.logo{font-size:20px;font-weight:600;display:flex;align-items:center;gap:8px}
+.logo i{width:28px;height:28px;border-radius:8px;background:var(--qf-primary);display:inline-block}
+.top .sp{flex:1}
+.ic{width:32px;height:32px;border-radius:6px;display:grid;place-items:center;color:var(--qf-text-2)}
+.ic:hover{background:#ebf0f7}
+.user{display:flex;align-items:center;gap:8px;font-size:13px}
+.user b{width:32px;height:32px;border-radius:50%;background:#d6e4ff;display:inline-block}
+.wrap{display:flex}
+.menu{width:200px;flex:none;padding:8px 12px}
+.mi{height:40px;border-radius:8px;display:flex;align-items:center;gap:10px;padding:0 12px;color:var(--qf-text-1);cursor:pointer}
+.mi:hover{background:var(--qf-bg-menu-hover)}
+.mi.on{background:var(--qf-bg-menu-active);color:var(--qf-primary-strong);font-weight:500}
+.mi s{width:16px;height:16px;border:1.5px solid currentColor;border-radius:4px;flex:none}
+.sub{padding:4px 0 8px 38px}
+.sub div{height:36px;line-height:36px;font-size:13px;color:var(--qf-text-2);position:relative;cursor:pointer}
+.sub .on{color:var(--qf-primary-strong);font-weight:500}
+.sub .on:before{content:"";position:absolute;left:-12px;top:10px;width:2px;height:16px;background:var(--qf-primary-strong);border-radius:1px}
+.hr{height:1px;background:#e8ebf0;margin:8px 4px}
+.main{flex:1;min-width:0;padding:0 16px 16px 0}
+.card{background:var(--qf-bg-card);border-radius:var(--qf-r-card);padding:24px}
+.ttl{display:flex;align-items:center;justify-content:space-between}
+.ttl h1{font-size:20px;line-height:28px;font-weight:600}
+.links{display:flex;gap:16px;font-size:13px;color:var(--qf-text-2)}
+.links span{cursor:pointer}
+.tabs{display:flex;align-items:center;gap:32px;margin-top:16px;height:40px}
+.tab{font-size:16px;color:var(--qf-text-2);position:relative;height:40px;line-height:32px;cursor:pointer}
+.tab.on{color:var(--qf-text-1);font-weight:600}
+.tab.on:after{content:"";position:absolute;left:50%;bottom:0;width:24px;height:3px;margin-left:-12px;border-radius:2px;background:var(--qf-primary-strong)}
+.tabs .links{margin-left:auto}
+</style>
+<style>
+.tint{margin-top:16px;background:var(--qf-bg-tint);border:1px solid var(--qf-border-tint);border-radius:var(--qf-r-block);padding:16px 20px}
+.tint-h{display:flex;align-items:center;gap:12px}
+.tint-h b{font-size:16px;font-weight:600}
+.tint-h em{font-style:normal;font-size:12px;color:var(--qf-text-2)}
+.tint-h a{margin-left:auto;font-size:13px;color:var(--qf-text-2)}
+.tint-row{display:flex;gap:16px;margin-top:12px}
+.tc{flex:1;background:#fff;border-radius:var(--qf-r-block);padding:16px 20px;display:flex;align-items:center;gap:16px}
+.tc div{flex:1}
+.tc p{font-size:14px}
+.tc small{display:block;font-size:12px;line-height:20px;color:var(--qf-text-3);margin-top:2px}
+.red{color:var(--qf-danger)}
+.flt{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
+.inp{height:32px;border:1px solid var(--qf-border);border-radius:var(--qf-r-ctrl);display:flex;align-items:center;padding:0 12px;gap:8px;font-size:14px;color:var(--qf-text-4);background:#fff}
+.inp:hover{border-color:var(--qf-primary-border)}
+.inp label{color:var(--qf-text-2);flex:none}
+.inp .arr{margin-left:auto;font-size:12px}
+.wide{grid-column:span 2}
+.ops{display:flex;align-items:center;gap:12px;margin-top:16px}
+.btn{height:32px;padding:0 16px;border-radius:var(--qf-r-ctrl);border:1px solid var(--qf-border);background:#fff;font:inherit;color:var(--qf-text-1);cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.btn:hover{border-color:var(--qf-primary);color:var(--qf-primary)}
+.btn.blue{border-color:var(--qf-primary-border);color:var(--qf-primary)}
+.btn.pri{background:var(--qf-primary);border-color:var(--qf-primary);color:#fff}
+.btn.pri:hover{background:var(--qf-primary-hover);border-color:var(--qf-primary-hover);color:#fff}
+.btn:disabled{color:var(--qf-text-4);background:#f7f8fa;border-color:var(--qf-border);cursor:not-allowed}
+.ops .cnt{color:var(--qf-text-1);padding-right:12px;border-right:1px solid var(--qf-divider);line-height:16px}
+.ops .r{margin-left:auto;display:flex;gap:12px}
+table{width:100%;border-collapse:separate;border-spacing:0;margin-top:12px;font-variant-numeric:tabular-nums}
+th{height:44px;background:var(--qf-bg-th);font-size:13px;font-weight:500;text-align:left;padding:0 12px;white-space:nowrap}
+th:first-child{border-radius:6px 0 0 6px}th:last-child{border-radius:0 6px 6px 0}
+td{padding:16px 12px;border-bottom:1px solid var(--qf-divider);vertical-align:top}
+tr:hover td{background:var(--qf-bg-hover)}
+.num{text-align:right}
+.ck{width:16px;height:16px;border:1px solid var(--qf-border);border-radius:4px;display:inline-block;vertical-align:middle;background:#fff}
+.goods{display:flex;gap:12px}
+.img{width:64px;height:64px;border-radius:6px;flex:none;background:linear-gradient(135deg,#e9eef6,#cfd8e6)}
+.gname{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:320px}
+.sub3{font-size:13px;line-height:20px;color:var(--qf-text-3);margin-top:2px}
+.tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.tag{height:20px;line-height:20px;padding:0 6px;border-radius:var(--qf-r-tag);font-size:12px;background:var(--qf-primary-bg);color:var(--qf-primary);white-space:nowrap}
+.tag.line{background:#fff;box-shadow:inset 0 0 0 1px var(--qf-primary-border)}
+.tag.warn{background:var(--qf-warning-bg);color:var(--qf-warning)}
+.tag.bad{background:var(--qf-danger-bg);color:var(--qf-danger)}
+.vip{color:var(--qf-vip)}
+.st{display:flex;align-items:center;gap:6px}
+.st i{width:6px;height:6px;border-radius:50%;background:var(--qf-dot-gray)}
+.st.on i{background:var(--qf-success)}
+.act a{display:block;font-size:13px;line-height:22px}
+.sort{color:var(--qf-text-4);font-size:10px;margin-left:4px}
+.pg{display:flex;justify-content:flex-end;gap:4px;margin-top:16px;font-size:13px;color:var(--qf-text-2);align-items:center}
+.pg span{min-width:32px;height:32px;line-height:32px;text-align:center;border-radius:6px}
+.pg .on{background:var(--qf-primary);color:#fff}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo"><i></i>奇峰订货 · 商家后台</div>
+  <div class="sp"></div>
+  <div class="inp" style="width:240px">搜索功能 / 订单编号</div>
+  <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></div>
+  <div class="user"><b></b>管理员</div>
+</div>
+<div class="wrap">
+  <nav class="menu">
+    <div class="mi"><s></s>首页</div>
+    <div class="hr"></div>
+    <div class="mi on"><s></s>商品管理</div>
+    <div class="sub">
+      <div class="on">商品列表</div><div>新增 / 编辑商品</div><div>分类维护</div>
+      <div>国家/地区</div><div>品类字段配置</div><div>运费模板</div>
+    </div>
+    <div class="mi"><s></s>订单管理</div>
+    <div class="mi"><s></s>库存管理</div>
+    <div class="mi"><s></s>注册审核</div>
+    <div class="mi"><s></s>客户管理</div>
+    <div class="mi"><s></s>财务对账</div>
+  </nav>
+  <main class="main">
+    <div class="card">
+      <div class="ttl"><h1>商品列表</h1><div class="links"><span>导入记录</span><span>回收站</span></div></div>
+      <div class="tabs">
+        <div class="tab on">全部 8</div><div class="tab">售卖中 8</div><div class="tab">已下架 0</div><div class="tab">草稿 0</div>
+      </div>
+      <div class="tint">
+        <div class="tint-h"><b>库存预警</b><em>可用库存低于预警值的规格</em><a>查看全部 ›</a></div>
+        <div class="tint-row">
+          <div class="tc"><div><p>2 个商品有规格<span class="red">库存不足</span>，请及时入库</p><small>CG125 摩托车 CDI 点火器 5 针、YBR125 整流稳压器 5 线 / 6 线插头</small></div><button class="btn blue">去入库</button></div>
+        </div>
+      </div>
+      <div class="flt">
+        <div class="inp wide">货号 / 名称 / 商品 ID / SKU ID，多条用逗号隔开</div>
+        <div class="inp"><label>品类</label>全部<span class="arr">⌄</span></div>
+        <div class="inp"><label>可见范围</label>全部<span class="arr">⌄</span></div>
+      </div>
+      <div class="ops">
+        <button class="btn blue">查询</button><button class="btn">重置</button><a style="font-size:14px">展开 ⌄</a>
+      </div>
+      <div class="ops">
+        <span class="cnt">共 8 条</span>
+        <button class="btn" disabled>批量上架</button><button class="btn" disabled>批量下架</button><button class="btn">更多操作 ⌄</button>
+        <div class="r"><button class="btn">Excel 导入</button><button class="btn pri">+ 新增商品</button></div>
+      </div>
+      <table>
+        <thead><tr>
+          <th style="width:44px"><span class="ck"></span></th><th>商品信息</th><th style="width:72px">品类</th>
+          <th class="num" style="width:120px">普通价 / VIP 价<span class="sort">⇅</span></th>
+          <th class="num" style="width:100px">可用库存<span class="sort">⇅</span></th>
+          <th style="width:170px">国家 / 适配车型</th><th style="width:160px">创建时间<span class="sort">⇅</span></th>
+          <th style="width:90px">状态</th><th style="width:64px">操作</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="pg"><span>共 8 条</span><span>‹</span><span class="on">1</span><span>›</span></div>
+    </div>
+  </main>
+</div>
+<script>
+// 数据取自 shared/data/db.json（2026-12-08）
+const P=[["摩托车点火器 CDI 直流 / 交流","QF-IG-001","10000001","点火器",3.34,8.2,3,4839,["尼日利亚","埃及"],["GY6125","CG125","WAVE110","JH70"],"2026-11-01 09:10:00",7,0],
+["GY6 50-150cc 点火系统套件（踏板 / ATV 沙滩车）","QF-IG-002","10000002","点火器",7,28,6.3,6677,["肯尼亚","巴西"],["GY6 50","GY6 125","GY6 150","ATV 沙滩车"],"2026-11-02 09:11:00",7,0],
+["摩托车点火器适用 Mercury 6-20 HP Outboard Switch Box 855713A4","QF-IG-003","10000003","点火器",150,150,135,2000,["埃及","阿根廷"],["Mercury 6-20HP 舷外机"],"2026-11-03 09:12:00",1,0,"指定分组"],
+["CG125 摩托车 CDI 点火器 5 针","QF-IG-004","10000004","点火器",5.2,6.5,4.68,20,["巴西","哥伦比亚"],["CG125","GN125"],"2026-11-04 09:13:00",2,2],
+["摩托车整流器适用 Honda SH125 2005-2012 OE：31600-KTF-641","QF-RE-001","10000005","整流器",38,38,34.2,1992,["肯尼亚","巴西"],["Honda SH125 2005-2012"],"2026-11-05 09:14:00",1,0],
+["GY6 摩托车整流器 全波 / 半波","QF-RE-002","10000006","整流器",7.5,9,6.75,4800,["埃及","阿根廷"],["GY6 125","GY6 150"],"2026-11-06 09:15:00",2,0],
+["CG125 整流调压器 4 线","QF-RE-003","10000007","整流器",6.8,6.8,6.12,3000,["巴西","哥伦比亚"],["CG125","GN125"],"2026-11-07 09:16:00",1,0],
+["YBR125 整流稳压器 5 线 / 6 线插头","QF-RE-004","10000008","整流器",12,13.5,10.8,30,["阿根廷","尼日利亚"],["Yamaha YBR125"],"2026-11-08 09:17:00",2,1]];
+const f=n=>'¥'+n.toFixed(2).replace(/\.?0+$/,'');
+document.getElementById('rows').innerHTML=P.map(p=>{
+  const [name,code,gid,cat,pmin,pmax,vip,av,cs,ms,ct,nsku,low,vis]=p;
+  const price=pmin===pmax?f(pmin):f(pmin)+'–'+f(pmax);
+  const tags=`<span class="tag line">${nsku} 个规格</span>`+(vis?`<span class="tag warn">${vis}可见</span>`:'');
+  return `<tr><td><span class="ck"></span></td>
+  <td><div class="goods"><div class="img"></div><div><div class="gname">${name}</div>
+  <div class="sub3">货号 ${code}　ID ${gid}</div><div class="tags">${tags}</div>
+  <div class="sub3" style="margin-top:4px"><a style="font-size:12px">预览</a> <span style="color:var(--qf-divider)">|</span> <a style="font-size:12px">规格明细 ⌄</a></div></div></div></td>
+  <td style="color:var(--qf-text-2)">${cat}</td>
+  <td class="num">${price}<div class="sub3 vip">VIP ${f(vip)}</div></td>
+  <td class="num"${low?' style="color:var(--qf-danger)"':''}>${av.toLocaleString()}${low?`<div class="tags" style="justify-content:flex-end"><span class="tag bad">${low} 个规格不足</span></div>`:''}</td>
+  <td>${cs.join('、')}<div class="sub3">${ms[0]}${ms.length>1?' 等 '+ms.length+' 款':''}</div></td>
+  <td style="color:var(--qf-text-2)">${ct}</td>
+  <td><div class="st on"><i></i>售卖中</div></td>
+  <td class="act"><a>详情</a><a>编辑</a><a>下架</a><a>更多</a></td></tr>`}).join('');
+</script>
+</body>
+</html>

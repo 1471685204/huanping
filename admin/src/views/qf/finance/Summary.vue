@@ -3,13 +3,16 @@
   点数字进账单、月度对账单；财务可以直接登记收款
 -->
 <template>
-  <div>
-    <ElForm inline>
-      <ElFormItem label="客户"><ElInput v-model="kw" placeholder="公司名 / 账号" clearable style="width: 220px" /></ElFormItem>
-      <ElFormItem><ElCheckbox v-model="onlyDue">只看有欠款的</ElCheckbox></ElFormItem>
-      <ElFormItem><ElButton @click="exportXlsx">导出 Excel</ElButton></ElFormItem>
-    </ElForm>
-    <ElTable :data="list" border :default-sort="{ prop: 'due', order: 'descending' }" empty-text="没有符合条件的客户">
+  <div class="fin-pane">
+    <div class="f-bar fix">
+      <ElForm inline>
+        <ElFormItem label="客户"><ElInput v-model="kw" placeholder="公司名 / 账号" clearable style="width: 220px" /></ElFormItem>
+        <ElFormItem><ElCheckbox v-model="onlyDue">只看有欠款的</ElCheckbox></ElFormItem>
+      </ElForm>
+      <div class="f-ops"><ElButton @click="exportXlsx">导出 Excel</ElButton></div>
+    </div>
+    <div class="tbl-box">
+    <ElTable :data="list" border height="100%" :default-sort="{ prop: 'due', order: 'descending' }" empty-text="没有符合条件的客户">
       <ElTableColumn label="客户" min-width="200">
         <template #default="{ row }">
           <div class="c-name">{{ row.c.company }}</div>
@@ -32,19 +35,33 @@
         <template #default="{ row }">
           <template v-if="row.c.creditLimit > 0">
             <div>¥{{ fmt(row.c.creditLimit) }}</div>
-            <div class="muted" :class="{ bad: row.used > row.c.creditLimit }">已占用 ¥{{ fmt(row.used) }}</div>
+            <!-- 超额：数字标红加粗（12-07，原来只是灰字变红不明显） -->
+            <div v-if="row.used > row.c.creditLimit" class="over">已占用 ¥{{ fmt(row.used) }} · 超额</div>
+            <div v-else class="muted">已占用 ¥{{ fmt(row.used) }}</div>
           </template>
           <span v-else class="muted">不限额</span>
         </template>
       </ElTableColumn>
-      <ElTableColumn label="操作" width="200" align="center">
+      <!-- 12-07：常用的「登记收款」露出，「账单」「对账单」收进「更多」 -->
+      <ElTableColumn label="操作" width="150" align="center">
         <template #default="{ row }">
-          <ElButton v-if="qf.can('finance')" link type="primary" @click="emit('pay', { account: row.c.account })">登记收款</ElButton>
-          <ElButton link type="primary" @click="emit('bills', row.c.account)">账单</ElButton>
-          <ElButton link type="primary" @click="emit('month', row.c.account)">对账单</ElButton>
+          <div class="ops">
+            <ElButton v-if="qf.can('finance')" link type="primary" @click="emit('pay', { account: row.c.account })">登记收款</ElButton>
+            <ElDropdown trigger="click" @command="(cmd) => emit(cmd, row.c.account)">
+              <ElButton link type="primary">更多 ▾</ElButton>
+              <template #dropdown>
+                <ElDropdownMenu>
+                  <ElDropdownItem command="bills">看账单</ElDropdownItem>
+                  <ElDropdownItem command="month">月度对账单</ElDropdownItem>
+                </ElDropdownMenu>
+              </template>
+            </ElDropdown>
+          </div>
         </template>
       </ElTableColumn>
     </ElTable>
+    </div>
+    <div class="tip fix">金额都是美元。授信额度是人民币（客户管理里设的），已占用按未付欠款折回人民币算，超额标红。</div>
   </div>
 </template>
 
@@ -90,4 +107,7 @@
   .bad { color: var(--el-color-danger); }
   .link { cursor: pointer; font-weight: 600; }
   .link:hover { text-decoration: underline; }
+  .over { color: var(--el-color-danger); font-size: 12px; font-weight: 600; }
+  .ops { display: flex; justify-content: center; align-items: center; gap: 12px; }
+  .ops :deep(.el-button + .el-button) { margin-left: 0; }
 </style>

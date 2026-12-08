@@ -1,0 +1,31 @@
+/*
+ * 商品列表「规格明细」展开面板样式（从 index.vue 拆出，保持单文件 ≤ 500 行）
+ * 由 index.vue 用 <style scoped src="./sku-panel.css"> 引入；取值一律用 --qf-*（UI 规范 V3）
+ */
+
+/* 展开区浅灰底上放白卡：圆角 8、左侧 3px 蓝条，不加描边和阴影 */
+/* 左边距 72px = 勾选列 40 + 展开列 32，面板从商品信息列下方展开 */
+.sku-panel { box-sizing: border-box; width: auto; margin: var(--qf-sp-3) var(--qf-sp-5) var(--qf-sp-4) 72px; border-left: 3px solid var(--qf-primary); border-radius: var(--qf-r-block); background: var(--qf-bg-card); overflow-x: auto; }
+.sku-hd { display: flex; align-items: center; gap: var(--qf-sp-3); min-height: 44px; padding: 0 var(--qf-sp-4); border-bottom: 1px solid var(--qf-divider); }
+.sku-hd-t { color: var(--qf-text-1); font-size: var(--qf-fs-md); font-weight: 600; }
+.sku-hd-low { color: var(--qf-danger); font-size: var(--qf-fs-xs); }
+.sku-hd-op { margin-left: auto; }
+
+/* 子表：表头白底 12px 辅助灰，行分隔细线 */
+.sku-tb { width: 100%; min-width: 0; background: var(--qf-bg-card); }
+.sku-tb :deep(.el-table__header th.el-table__cell) { height: 40px; background: var(--qf-bg-card); color: var(--qf-text-3); font-size: var(--qf-fs-xs); font-weight: 500; border-radius: 0 !important; }
+.sku-tb :deep(.el-table__body tr) { height: 64px; }
+.sku-tb :deep(.el-table__body td.el-table__cell) { padding: var(--qf-sp-2) 0; color: var(--qf-text-2); vertical-align: middle; font-variant-numeric: tabular-nums; }
+.sku-tb :deep(.el-table__body tr:last-child td.el-table__cell) { border-bottom: 0; }
+
+/* 库存三列分深浅：实际次要灰、锁定辅助灰、可用正文色；不足或无货红字 */
+.sku-tb :deep(.num.low) { color: var(--qf-danger); font-weight: 600; }
+.sku-tb :deep(.num.soft) { color: var(--qf-text-2); }
+.sku-tb :deep(.num.lite) { color: var(--qf-text-3); }
+.sku-tb :deep(.num.vip) { color: var(--qf-vip); }
+
+/* 规格状态小标签：浅底同色字、不描边（k 来自 skuSt：on / warn / out） */
+.sku-tag { display: inline-block; height: 20px; padding: 0 6px; border-radius: var(--qf-r-tag); font-size: var(--qf-fs-xs); line-height: 20px; white-space: nowrap; }
+.sku-tag.on { background: var(--qf-primary-bg); color: var(--qf-primary); }
+.sku-tag.warn { background: var(--qf-warning-bg); color: var(--qf-warning); }
+.sku-tag.out { background: var(--qf-danger-bg); color: var(--qf-danger); }

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APP UI 规范 v4 样例 - 我的</title>
+<style>
+:root{color-scheme:light;
+--bg-page:#F5F6F8;--bg-card:#fff;--bg-fill:#F5F6F8;
+--text-primary:#161823;--text-secondary:#6B6D75;--text-placeholder:#A8AAB0;--line-color:#EFF0F2;
+--primary-color:#1966FF;--primary-light:#EEF4FF;--price-color:#FF5000;--danger-color:#F53F3F;--success-color:#00B42A;
+--radius-sm:4px;--radius-md:8px;--radius-card:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#DDE0E5;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text-primary);display:flex;gap:24px;justify-content:center;padding:24px;flex-wrap:wrap}
+.phone{width:375px;min-height:812px;background:var(--bg-page);border-radius:24px;overflow:hidden;position:relative;padding-bottom:70px}
+.top{background:linear-gradient(180deg,var(--primary-light) 0,var(--bg-page) 200px);padding:0 12px}
+.status{height:44px;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:600;padding:0 8px}
+.nav{height:44px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;position:relative}
+.nav .r{position:absolute;right:4px;top:12px}
+.user{display:flex;align-items:center;gap:12px;padding:8px 4px 20px}
+.avatar{width:56px;height:56px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:var(--primary-color)}
+.name{font-size:17px;font-weight:600;line-height:24px}
+.ok{font-size:13px;color:var(--text-secondary);display:flex;align-items:center;gap:4px;margin-top:2px}
+.ok svg{color:var(--success-color)}
+.wrap{padding:0 12px}
+.card{background:var(--bg-card);border-radius:var(--radius-card);padding:16px;margin-bottom:12px}
+.c-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.c-title{font-size:15px;font-weight:600}
+.more{font-size:13px;color:var(--text-secondary);display:flex;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr)}
+.stats .l{font-size:13px;color:var(--text-secondary);line-height:18px}
+.stats .n{font-size:20px;font-weight:600;line-height:28px;margin-top:4px}
+.stats .n.price{color:var(--price-color)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);row-gap:16px}
+.g{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;position:relative}
+.g .ic{width:28px;height:28px}
+.badge{position:absolute;top:-4px;left:calc(50% + 8px);min-width:16px;height:16px;border-radius:8px;background:var(--danger-color);color:#fff;font-size:11px;line-height:16px;text-align:center;padding:0 4px}
+.gt{font-size:13px;color:var(--text-secondary);line-height:18px;padding:20px 4px 8px}
+.group{background:var(--bg-card);border-radius:var(--radius-card);overflow:hidden}
+.row{height:52px;display:flex;align-items:center;padding-left:16px}
+.row .ic{width:20px;height:20px;flex:none;color:var(--text-primary)}
+.row .body{flex:1;height:100%;display:flex;align-items:center;margin-left:12px;padding-right:16px;font-size:15px}
+.row+.row .body{box-shadow:inset 0 .5px 0 var(--line-color)}
+.row .v{margin-left:auto;font-size:13px;color:var(--text-secondary);margin-right:4px}
+.arrow{color:var(--text-placeholder)}
+.switch{margin-left:auto;width:51px;height:31px;border-radius:16px;background:var(--primary-color);position:relative}
+.switch:after{content:"";position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.btn2{display:block;height:44px;line-height:44px;text-align:center;border-radius:var(--radius-md);background:var(--bg-card);font-size:15px;margin:24px 0 12px}
+.tabbar{position:absolute;bottom:0;left:0;right:0;height:56px;background:#fff;box-shadow:inset 0 .5px 0 #E5E6EB;display:flex;align-items:center;justify-content:space-around;font-size:11px;color:var(--text-secondary)}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabbar .on{color:var(--text-primary);font-weight:600}
+.tabbar .on svg{color:var(--primary-color)}
+/* 第二屏：订单列表 */
+.tabs{display:flex;gap:24px;padding:0 16px;height:44px;align-items:center;background:#fff}
+.tab{font-size:15px;color:var(--text-secondary);position:relative;line-height:44px}
+.tab.on{color:var(--text-primary);font-weight:600}
+.tab.on:after{content:"";position:absolute;left:50%;bottom:4px;width:16px;height:3px;margin-left:-8px;border-radius:2px;background:var(--primary-color)}
+.o-head{display:flex;justify-content:space-between;font-size:13px;color:var(--text-secondary);margin-bottom:12px}
+.o-head b{color:var(--primary-color);font-weight:400}
+.item{display:flex;gap:12px}
+.img{width:72px;height:72px;border-radius:var(--radius-sm);background:var(--bg-fill);flex:none}
+.it{flex:1;min-width:0}
+.it .t{font-size:15px;font-weight:600;line-height:22px}
+.tags{display:flex;gap:4px;margin-top:4px}
+.tag{font-size:11px;line-height:16px;padding:2px 6px;border-radius:var(--radius-sm);background:var(--bg-fill);color:var(--text-secondary)}
+.it .s{font-size:13px;color:var(--text-secondary);margin-top:4px}
+.o-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.o-foot .sum{font-size:13px;color:var(--text-secondary)}
+.o-foot .sum b{font-size:15px;color:var(--price-color);font-weight:600}
+.pill{height:28px;line-height:28px;padding:0 12px;border-radius:999px;background:var(--primary-light);color:var(--primary-color);font-size:13px}
+.label{width:375px;font-size:13px;color:#4E5969;text-align:center;margin-top:8px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-bill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
+<symbol id="i-loc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></symbol>
+<symbol id="i-lang" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2.5l2 2.6 3.2-.6.8 3.2 3 1.4-1.4 3 1.4 3-3 1.4-.8 3.2-3.2-.6-2 2.6-2-2.6-3.2.6-.8-3.2-3-1.4 1.4-3-1.4-3 3-1.4.8-3.2 3.2.6z"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 10l8-6 8 6v10H4z"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 4h2l2 12h11l2-8H6.5"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/></symbol>
+<symbol id="i-me" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></symbol>
+<symbol id="g1" viewBox="0 0 28 28"><defs><linearGradient id="a1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FB2FF"/><stop offset="1" stop-color="#1966FF"/></linearGradient></defs><rect x="4" y="3" width="20" height="22" rx="5" fill="url(#a1)"/><path d="M9 10h10M9 15h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="g2" viewBox="0 0 28 28"><defs><linearGradient id="a2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC27A"/><stop offset="1" stop-color="#FF7D00"/></linearGradient></defs><rect x="3" y="7" width="22" height="16" rx="5" fill="url(#a2)"/><rect x="9" y="3" width="10" height="7" rx="2" fill="#FFB55C"/></symbol>
+<symbol id="g3" viewBox="0 0 28 28"><defs><linearGradient id="a3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8EE3C8"/><stop offset="1" stop-color="#00B42A"/></linearGradient></defs><path d="M3 9l11-5 11 5v11l-11 5-11-5z" fill="url(#a3)"/><path d="M3 9l11 5 11-5M14 14v11" stroke="#fff" stroke-width="1.6"/></symbol>
+<symbol id="g4" viewBox="0 0 28 28"><defs><linearGradient id="a4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C3B5FF"/><stop offset="1" stop-color="#7B61FF"/></linearGradient></defs><rect x="4" y="12" width="5" height="12" rx="2" fill="url(#a4)"/><rect x="11.5" y="5" width="5" height="19" rx="2" fill="url(#a4)"/><rect x="19" y="9" width="5" height="15" rx="2" fill="#B8A9FF"/></symbol>
+<symbol id="g5" viewBox="0 0 28 28"><defs><linearGradient id="a5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9A9A"/><stop offset="1" stop-color="#F53F3F"/></linearGradient></defs><circle cx="14" cy="14" r="11" fill="url(#a5)"/><path d="M9 14l3.5 3.5L19 11" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<div>
+<div class="phone">
+  <div class="top">
+    <div class="status"><span>14:40</span><span>●●● 100%</span></div>
+    <div class="nav">我的<svg class="r" width="20" height="20"><use href="#i-set"/></svg></div>
+    <div class="user">
+      <div class="avatar">拉</div>
+      <div><div class="name">Lagos Moto Parts Ltd.</div>
+      <div class="ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg>已审核 · VIP 客户 · 尼日利亚</div></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="card">
+      <div class="c-head"><span class="c-title">本月对账</span><span class="more">账单<svg width="14" height="14"><use href="#i-arrow"/></svg></span></div>
+      <div class="stats">
+        <div><div class="l">下单数</div><div class="n">12</div></div>
+        <div><div class="l">采购额(₦)</div><div class="n">3.2万</div></div>
+        <div><div class="l">欠款(₦)</div><div class="n price">8,600</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="c-head"><span class="c-title">我的订单</span><span class="more">全部订单<svg width="14" height="14"><use href="#i-arrow"/></svg></span></div>
+      <div class="grid">
+        <div class="g"><svg class="ic"><use href="#g1"/></svg>待确认<span class="badge">2</span></div>
+        <div class="g"><svg class="ic"><use href="#g2"/></svg>待出库<span class="badge">1</span></div>
+        <div class="g"><svg class="ic"><use href="#g3"/></svg>部分出库</div>
+        <div class="g"><svg class="ic"><use href="#g4"/></svg>出库中</div>
+        <div class="g"><svg class="ic"><use href="#g5"/></svg>已发货</div>
+      </div>
+    </div>
+    <div class="gt">常用功能</div>
+    <div class="group">
+      <div class="row"><svg class="ic"><use href="#i-bell"/></svg><div class="body">消息通知<span class="v">3 条未读</span><svg class="arrow" width="14" height="14"><use href="#i-arrow"/></svg></div></div>
+      <div class="row"><svg class="ic"><use href="#i-bill"/></svg><div class="body">对账账单<span class="v"></span><svg class="arrow" width="14" height="14"><use href="#i-arrow"/></svg></div></div>
+      <div class="row"><svg class="ic"><use href="#i-loc"/></svg><div class="body">收货地址<span class="v"></span><svg class="arrow" width="14" height="14"><use href="#i-arrow"/></svg></div></div>
+      <div class="row"><svg class="ic"><use href="#i-img"/></svg><div class="body">素材库<span class="v"></span><svg class="arrow" width="14" height="14"><use href="#i-arrow"/></svg></div></div>
+    </div>
+    <div class="gt">设置</div>
+    <div class="group">
+      <div class="row"><svg class="ic"><use href="#i-lang"/></svg><div class="body">语言<span class="v">简体中文</span><svg class="arrow" width="14" height="14"><use href="#i-arrow"/></svg></div></div>
+      <div class="row"><svg class="ic"><use href="#i-bell"/></svg><div class="body">订单状态推送<span class="switch"></span></div></div>
+    </div>
+    <a class="btn2">退出登录</a>
+  </div>
+  <div class="tabbar">
+    <div><svg width="24" height="24"><use href="#i-home"/></svg>分类</div>
+    <div><svg width="24" height="24"><use href="#i-cart"/></svg>订单库</div>
+    <div><svg width="24" height="24"><use href="#i-list"/></svg>订单</div>
+    <div class="on"><svg width="24" height="24"><use href="#i-me"/></svg>我的</div>
+  </div>
+</div>
+<div class="label">① 我的：渐变顶 + 数据卡 + 彩色宫格（全页唯一彩色）+ 分组列表</div>
+</div>
+<div>
+<div class="phone">
+  <div style="background:#fff">
+    <div class="status"><span>14:41</span><span>●●● 100%</span></div>
+    <div class="nav">我的订单</div>
+    <div class="tabs"><span class="tab">全部</span><span class="tab on">待确认</span><span class="tab">待出库</span><span class="tab">已发货</span></div>
+  </div>
+  <div class="wrap" style="padding-top:12px">
+    <div class="card">
+      <div class="o-head"><span>订单编号 QF20261208001</span><b>待确认</b></div>
+      <div class="item"><div class="img"></div><div class="it">
+        <div class="t">GY6 点火器 高性能款</div>
+        <div class="tags"><span class="tag">GY6 125</span><span class="tag">可定制</span></div>
+        <div class="s">3 个规格 · 共 120 个</div></div></div>
+      <div class="o-foot"><span class="sum">合计 <b>₦ 46,800</b></span><span class="pill">查看详情</span></div>
+    </div>
+    <div class="card">
+      <div class="o-head"><span>订单编号 QF20261207015</span><b>待确认</b></div>
+      <div class="item"><div class="img"></div><div class="it">
+        <div class="t">CG125 整流器</div>
+        <div class="tags"><span class="tag">CG125</span></div>
+        <div class="s">1 个规格 · 共 60 个</div></div></div>
+      <div class="o-foot"><span class="sum">合计 <b>₦ 12,300</b></span><span class="pill">查看详情</span></div>
+    </div>
+    <div class="card">
+      <div class="o-head"><span>订单编号 QF20261206009</span><b>待确认</b></div>
+      <div class="item"><div class="img"></div><div class="it">
+        <div class="t">CDI 点火器 五线</div>
+        <div class="tags"><span class="tag">通用</span></div>
+        <div class="s">2 个规格 · 共 200 个</div></div></div>
+      <div class="o-foot"><span class="sum">合计 <b>₦ 58,000</b></span><span class="pill">查看详情</span></div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div><svg width="24" height="24"><use href="#i-home"/></svg>分类</div>
+    <div><svg width="24" height="24"><use href="#i-cart"/></svg>订单库</div>
+    <div class="on"><svg width="24" height="24"><use href="#i-list"/></svg>订单</div>
+    <div><svg width="24" height="24"><use href="#i-me"/></svg>我的</div>
+  </div>
+</div>
+<div class="label">② 列表页：Tab 短下划线 + 卡片间无线 + 重复按钮用浅蓝胶囊</div>
+</div>
+</body></html>

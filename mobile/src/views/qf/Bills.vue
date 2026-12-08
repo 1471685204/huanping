@@ -17,7 +17,7 @@
         <div><span>预付余额</span><b>{{ usd(sm.prepaid) }}</b></div>
       </div>
     </div>
-    <van-tabs v-model:active="tab" sticky offset-top="46">
+    <van-tabs v-model:active="tab" sticky offset-top="44">
       <van-tab title="月度对账单" name="month" />
       <van-tab :title="`账单${openCnt ? `（${openCnt} 未结）` : ''}`" name="bill" />
       <van-tab title="收款记录" name="pay" />
@@ -115,16 +115,17 @@ const pays = computed(() => (store.state.payments || []).filter((p) => p.account
 
 <style scoped>
 .page { min-height: 100vh; background: var(--bg-page); padding-bottom: 24px; }
-.sum { background: var(--primary-color); color: #fff; padding: 16px; }
-.s-k { font-size: 12px; opacity: 0.85; }
-.s-v { font-size: 28px; font-weight: 600; margin-top: 4px; }
-.s-l { font-size: 12px; opacity: 0.85; margin-top: 2px; }
-.s-row { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+/* 欠款汇总：12-08 蓝白改版，主色整块铺底改成白卡片 + 淡蓝顶，欠款数字用价格色 */
+.sum { margin: 12px; padding: 16px; border-radius: var(--radius-card); background: linear-gradient(180deg, var(--primary-light) 0%, var(--bg-card) 70%); border: 1px solid var(--primary-border); color: var(--text-primary); }
+.s-k { font-size: 12px; color: var(--text-secondary); }
+.s-v { font-size: 28px; font-weight: 600; margin-top: 4px; color: var(--price-color); font-variant-numeric: tabular-nums; }
+.s-l { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+.s-row { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-color); }
 .s-row div { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
-.s-row span { opacity: 0.85; }
-.s-row b { font-size: 14px; }
+.s-row span { color: var(--text-tertiary); }
+.s-row b { font-size: 14px; font-variant-numeric: tabular-nums; }
 .mt { margin-top: 8px; }
-.card { background: #fff; margin: 12px; border-radius: 8px; padding: 12px; }
+.card { background: #fff; margin: 12px; border-radius: var(--radius-card); border: 1px solid var(--line-color); padding: 12px; }
 .c-t { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
 .row { display: flex; justify-content: space-between; font-size: 14px; line-height: 20px; padding: 4px 0; color: var(--text-secondary); }
 .row b, .row span:last-child { color: var(--text-primary); }

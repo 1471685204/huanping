@@ -66,33 +66,74 @@ $hover-bg-color: rgba(var(--art-gray-200-rgb), 0.8); // 鼠标移入背景色
 
   // ---------------------- Design theme menu ----------------------
 
+  // UI 规范 V3（4.2 侧栏）：项高 40、左右外边距 12、圆角 8、图标 16
   .el-menu-design {
     .el-sub-menu__title,
     .el-menu-item {
-      width: calc(100% - 16px);
-      margin-left: 8px;
-      border-radius: 6px;
+      width: calc(100% - 24px);
+      height: 40px !important;
+      margin-left: 12px;
+      line-height: 40px !important;
+      border-radius: var(--qf-r-block);
 
       .menu-icon {
+        margin-right: 10px;
         margin-left: -4px;
+        font-size: 16px;
       }
     }
 
-    // 选中颜色
-    .el-menu-item.is-active {
-      color: var(--main-color) !important;
-      background-color: var(--el-color-primary-light-9);
+    // 二级菜单：13px 次要色，选中只变蓝字 + 左侧 2×16 蓝竖条，不加底色
+    .el-menu--inline .el-menu-item {
+      position: relative;
+
+      span {
+        font-size: var(--qf-fs-sm) !important;
+        color: var(--qf-text-2);
+      }
+
+      &.is-active {
+        background: transparent;
+
+        span {
+          font-weight: 500;
+          color: var(--qf-primary-strong);
+        }
+
+        &::before {
+          position: absolute;
+          top: 12px;
+          left: 28px;
+          width: 2px;
+          height: 16px;
+          content: '';
+          background: var(--qf-primary-strong);
+          border-radius: 1px;
+        }
+      }
+    }
+
+    // 一级选中（无子菜单的项 / 含选中子项的分组标题）：淡蓝渐变底 + 深蓝字
+    > .el-menu-item.is-active,
+    > .el-sub-menu.is-active > .el-sub-menu__title {
+      font-weight: 500;
+      color: var(--qf-primary-strong) !important;
+      background: var(--qf-bg-menu-active) !important;
+
+      .menu-icon {
+        color: var(--qf-primary-strong) !important;
+      }
     }
 
     // 鼠标移入背景色
     .el-sub-menu__title:hover,
     .el-menu-item:not(.is-active):hover {
-      background: $hover-bg-color !important;
+      background: var(--qf-bg-menu-hover) !important;
     }
 
     // 右侧箭头
     .el-sub-menu__icon-arrow {
-      color: var(--art-gray-600);
+      color: var(--qf-text-3);
     }
   }
 

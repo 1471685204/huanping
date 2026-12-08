@@ -180,6 +180,17 @@ export function customerSummary(st, account) {
 const monthOf = (t) => String(t || '').slice(0, 7)
 
 /**
+ * 往来排序（月度对账单、客户账单往来共用）：按日期；同一天账单排在收款 / 销账前面
+ * 账单时间带时分秒、收款只有到账日期，直接按字符串排会把当天的收款排到账单前面，中间几行余额显示成负数（预收）
+ */
+const byTimeBillFirst = (a, b) => {
+  const d = String(a.time).slice(0, 10).localeCompare(String(b.time).slice(0, 10))
+  if (d) return d
+  if ((a.kind === 'bill') !== (b.kind === 'bill')) return a.kind === 'bill' ? -1 : 1
+  return String(a.time).localeCompare(String(b.time))
+}
+
+/**
  * 月度对账单（自然月）：期初欠款 + 本月账单 − 本月收款 − 本月销账 = 期末欠款（负数 = 预收）
  * 账单按生成时间算月份，收款 / 销账按到账日期算月份；已作废的账单、收款不算
  * @param {string} month 'YYYY-MM'
@@ -200,10 +211,26 @@ export function monthStatement(st, account, month) {
     ...bills.filter((o) => inM(monthOf(o.bill.time))).map((o) => ({ time: o.bill.time, kind: 'bill', no: o.no, text: `订单 ${o.no}`, debit: o.bill.usd, credit: 0, rate: o.bill.rate, cny: o.amount })),
     // sub：给客户看的简短说明（APP 用）：销账写原因，收款写方式
     ...pays.filter((p) => inM(monthOf(p.date))).map((p) => ({ time: p.date, kind: p.kind, no: p.no, sub: p.kind === 'writeoff' ? p.note : p.method, text: p.kind === 'writeoff' ? `销账 ${p.no}（${p.note || ''}）` : `收款 ${p.no}（${p.method || ''}${p.ref ? ' ' + p.ref : ''}）`, debit: 0, credit: p.usd }))
-  ].sort((a, b) => String(a.time).localeCompare(String(b.time)))
+  ].sort(byTimeBillFirst)
   let bal = open
   rows.forEach((r) => (r.balance = bal = r2(bal + r.debit - r.credit)))
   return { month, open, billed, paid, writeoff, close: r2(open + billed - paid - writeoff), rows }
+}
+
+/**
+ * 客户全部账单往来（不分月，后台客户详情用）：账单、收款、销账按时间排，每行带当时的欠款余额
+ * @returns {Array<{ time, kind: 'bill'|'pay'|'writeoff', no, text, debit, credit, balance }>} 新的在前
+ */
+export function customerLedger(st, account) {
+  const bills = (st?.orders || []).filter((o) => o.account === account && billLive(o))
+  const pays = livePays(st).filter((p) => p.account === account)
+  const rows = [
+    ...bills.map((o) => ({ time: o.bill.time, kind: 'bill', no: o.no, text: `订单 ${o.no} 生成账单`, debit: o.bill.usd, credit: 0 })),
+    ...pays.map((p) => ({ time: p.date, kind: p.kind === 'writeoff' ? 'writeoff' : 'pay', no: p.no, text: p.kind === 'writeoff' ? `销账：${p.note || ''}` : `收款：${p.method || ''}${p.ref ? ' ' + p.ref : ''}`, debit: 0, credit: p.usd }))
+  ].sort(byTimeBillFirst)
+  let bal = 0
+  rows.forEach((r) => (r.balance = bal = r2(bal + r.debit - r.credit)))
+  return rows.reverse()
 }
 
 /** 有账单或收款的月份（新的在前），给月份下拉用；没有就给当前月 */

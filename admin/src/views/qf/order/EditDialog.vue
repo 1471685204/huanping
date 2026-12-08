@@ -5,7 +5,7 @@
   保存后客户 APP 收到「订单已修改」消息，写明改了什么
 -->
 <template>
-  <ElDialog :model-value="modelValue" title="修改订单" :width="full ? '980px' : '640px'" @update:model-value="(v) => emit('update:modelValue', v)">
+  <ElDialog :model-value="modelValue" class="qf-dialog" title="修改订单" :width="full ? '980px' : '640px'" @update:model-value="(v) => emit('update:modelValue', v)">
     <ElAlert v-if="!full" type="warning" :closable="false" show-icon class="mb"
       title="仓库可能已在备货，这里只能减少数量或删除商品。要加量、改价或改定制要求，请先「退回待审核」" />
     <ElTable :data="rows" border size="small">

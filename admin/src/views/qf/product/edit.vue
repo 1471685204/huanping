@@ -4,32 +4,24 @@
   区块顺序（用户 2026-12-04 定）：基础信息 → 规格（至少一项）→ 品类参数 → 图片视频 → 发货；右侧 APP 实时预览
 -->
 <template>
-  <div class="page edit-page">
-    <RoleBar />
+  <div class="page qf-page edit-page">
+    <!-- 新增商品三步向导（12-07 照 Gemini 稿）：选择品类 → 填写详情 → 发布完成；编辑已有商品不显示步骤条 -->
+    <WizardSteps v-if="!missing && (done || !form.id)" :current="done ? 3 : picking ? 1 : 2" />
     <ElEmpty v-if="missing" description="商品不存在或已删除"><ElButton @click="router.push('/product/list')">返回商品列表</ElButton></ElEmpty>
-
-    <!-- 第一步：新增商品先选品类（照阿里巴巴国际站 / 1688：先选类目，再按类目出属性字段） -->
-    <ElCard v-else-if="picking" shadow="never">
-      <template #header><span class="sec-t">新增商品 · 第一步：选择品类</span></template>
-      <div class="tip-line">不同品类的参数字段不一样，选好后下面的「品类参数」按这个品类的模板显示；之后在表单里也能改品类。</div>
-      <div class="cats">
-        <div v-for="c in qf.s.categories || CATEGORIES" :key="c" class="cat" @click="pickCat(c)">
-          <div class="cat-n">{{ c }}</div>
-          <div class="cat-f">{{ (templateOf(qf.s, c) || []).length }} 个参数字段</div>
-          <div class="cat-k">{{ (templateOf(qf.s, c) || []).slice(0, 4).map((f) => f.name).join('、') || '还没有参数字段' }}</div>
-        </div>
-      </div>
-      <div class="tip-line" style="margin-top: 12px">没有要的品类？先到 <a @click="router.push('/product/category')">分类维护</a> 新增品类、配好参数模板。</div>
-    </ElCard>
+    <PublishDone v-else-if="done" :info="done" @again="again" />
+    <!-- 第一步：先选品类（照阿里巴巴国际站 / 1688：先选类目，再按类目出属性字段） -->
+    <CategoryPick v-else-if="picking" :initial="lastCat" @pick="pickCat" />
 
     <!-- 第二步：左边表单从上到下，右边手机实时预览 -->
     <div v-else class="cols">
     <div class="main">
     <div class="nav">
+      <a v-if="!form.id" class="back" @click="repick">‹ 重选品类</a>
       <span class="nav-t">{{ form.id ? `编辑商品 · ${form.code}` : `新增商品 · ${form.category}` }}</span>
       <a v-for="s in SECS" :key="s.k" @click="goSec(s.k)">{{ s.t }}</a>
     </div>
-      <ElForm ref="formRef" :model="form" :rules="rules" label-width="88px">
+      <!-- label 宽 100：最长的「售卖国家/地区」6 字 × 14px 放一行（88 时折成两行，12-08 截图发现） -->
+      <ElForm ref="formRef" :model="form" :rules="rules" label-width="100px">
         <!-- ① 基础信息：名称第一（最长），货号短放第二；品类进页面前选好，这里只读 -->
         <ElCard id="sec-base" shadow="never" class="sec">
           <template #header><span class="sec-t">基础信息</span></template>
@@ -48,9 +40,10 @@
                 <ElOption v-for="m in allModels" :key="m" :label="m" :value="m" />
               </ElSelect>
             </ElFormItem></ElCol>
-            <ElCol :span="24"><ElFormItem label="国家分类"><ElSelect v-model="form.countries" multiple style="width: 100%"><ElOption v-for="c in qf.s.countries || COUNTRIES" :key="c" :label="c" :value="c" /></ElSelect></ElFormItem></ElCol>
+            <ElCol :span="24"><ElFormItem label="售卖国家/地区"><ElSelect v-model="form.countries" multiple placeholder="在「国家/地区」页设为可售卖的国家" style="width: 100%"><ElOption v-for="c in qf.s.countries || COUNTRIES" :key="c" :label="c" :value="c" /></ElSelect></ElFormItem></ElCol>
             <ElCol :span="12"><ElFormItem label="每箱数量" prop="boxQty">
-              <ElInputNumber v-model="form.boxQty" :min="1" :controls="false" style="width: 100%" /><span class="unit">个 / 箱</span>
+              <!-- 输入框和单位放一行（原来输入框 width 100% 把「个 / 箱」挤到下一行） -->
+              <div class="with-unit"><ElInputNumber v-model="form.boxQty" :min="1" :controls="false" class="num-in" /><span class="unit">个 / 箱</span></div>
             </ElFormItem></ElCol>
             <ElCol :span="12"><ElFormItem label="默认包装">
               <ElSelect v-model="form.pack.type" filterable allow-create default-first-option style="width: 100%">
@@ -101,42 +94,39 @@
               <span v-if="form.id" class="muted">库存在「库存管理」里入库 / 盘点调整，这里只看 <a class="link" @click="router.push(`/stock`)">去库存管理 →</a></span>
               <span v-else class="muted">新增时可填初始库存，保存后自动记一条入库</span></div>
           </template>
-          <ElTable :data="form.skus" border size="small">
-            <ElTableColumn label="图片" width="76" align="center">
-              <template #default="{ row }">
-                <div v-if="row.img" class="sku-img"><ElImage :src="row.img" fit="cover" :preview-src-list="[row.img]" preview-teleported /><span class="x" @click="row.img = ''">×</span></div>
-                <ElUpload v-else :auto-upload="false" :show-file-list="false" accept="image/*" :on-change="(f) => readImg(f.raw).then((u) => (row.img = u))"><div class="sku-add">+</div></ElUpload>
-              </template>
-            </ElTableColumn>
-            <ElTableColumn label="规格名" min-width="140"><template #default="{ row }"><ElInput v-model="row.name" placeholder="如：5 针直流" /></template></ElTableColumn>
-            <!-- SKU ID：系统生成（商品 ID + 规格序号），保存后才有 -->
-            <ElTableColumn label="SKU ID" width="120"><template #default="{ row }"><span v-if="row.sid" class="id">{{ row.sid }}</span><span v-else class="muted">保存后生成</span></template></ElTableColumn>
-            <ElTableColumn label="规格编码" width="120"><template #default="{ row }"><ElInput v-model="row.code" :placeholder="`${form.code || '货号'}-${row.id}`" /></template></ElTableColumn>
-            <ElTableColumn label="普通价" width="100"><template #default="{ row }"><ElInputNumber v-model="row.priceNormal" :min="0" :precision="2" :controls="false" style="width: 100%" /></template></ElTableColumn>
-            <ElTableColumn label="VIP 价" width="100"><template #default="{ row }"><ElInputNumber v-model="row.priceVip" :min="0" :precision="2" :controls="false" style="width: 100%" /></template></ElTableColumn>
-            <ElTableColumn label="长×宽×高 cm / 重 g" width="250">
-              <template #default="{ row }">
-                <div class="size">
-                  <ElInputNumber v-for="k in 4" :key="k" v-model="sz[row.id][k - 1]" :min="0" :controls="false" :placeholder="['长', '宽', '高', '克'][k - 1]" size="small" />
-                </div>
-              </template>
-            </ElTableColumn>
-            <ElTableColumn :label="form.id ? `可用 / 实际` : `初始库存`" width="110" align="right">
-              <template #default="{ row }">
-                <span v-if="form.id">{{ row.stock - (row.locked || 0) }} / {{ row.stock }}</span>
-                <ElInputNumber v-else v-model="row.stock" :min="0" :controls="false" size="small" style="width: 100%" />
-              </template>
-            </ElTableColumn>
-            <ElTableColumn width="92">
-              <template #header>预警值 <Tip text="可用库存低于这个数，库存管理里标红并提醒" /></template>
-              <template #default="{ row }"><ElInputNumber v-model="row.warn" :min="0" :controls="false" size="small" style="width: 100%" /></template>
-            </ElTableColumn>
-            <ElTableColumn label="" width="52" align="center"><template #default="{ $index }"><ElButton link type="danger" @click="removeSku($index)">删除</ElButton></template></ElTableColumn>
-          </ElTable>
-          <ElButton class="mt" @click="addSku">+ 添加规格</ElButton>
+          <!-- 规格改成每个规格一张卡片、两行排（12-07 照 Gemini 稿）：原来一行 10 列约 1180px，1440 屏左栏放不下要横向滚动 -->
+          <div class="sku-head">
+            <span>图片</span><span>规格名</span><span>SKU ID</span><span>规格编码</span>
+            <span class="r">普通价 ¥</span><span class="r">VIP 价 ¥</span><span />
+          </div>
+          <div v-for="(row, i) in form.skus" :key="row.id" class="sku-card">
+            <div class="sku-r1">
+              <div v-if="row.img" class="sku-img"><ElImage :src="row.img" fit="cover" :preview-src-list="[row.img]" preview-teleported /><span class="x" @click="row.img = ''">×</span></div>
+              <ElUpload v-else :auto-upload="false" :show-file-list="false" accept="image/*" :on-change="(f) => readImg(f.raw).then((u) => (row.img = u))"><div class="sku-add">+</div></ElUpload>
+              <ElInput v-model="row.name" placeholder="如：5 针直流" />
+              <!-- SKU ID：系统生成（商品 ID + 规格序号），保存后才有 -->
+              <span class="sku-id" :class="{ muted: !row.sid }">{{ row.sid || '保存后生成' }}</span>
+              <ElInput v-model="row.code" :placeholder="`${form.code || '货号'}-${row.id}`" />
+              <ElInputNumber v-model="row.priceNormal" class="num-in" :min="0" :precision="2" :controls="false" />
+              <ElInputNumber v-model="row.priceVip" class="num-in vip-in" :min="0" :precision="2" :controls="false" />
+              <ElButton link type="danger" @click="removeSku(i)">删除</ElButton>
+            </div>
+            <div class="sku-r2">
+              <span class="lbl">长×宽×高 cm / 重 g</span>
+              <div class="size">
+                <ElInputNumber v-for="k in 4" :key="k" v-model="sz[row.id][k - 1]" :min="0" :controls="false" :placeholder="['长', '宽', '高', '克'][k - 1]" />
+              </div>
+              <span class="lbl push">{{ form.id ? '可用 / 实际' : '初始库存' }}</span>
+              <span v-if="form.id" class="stock-ro">{{ row.stock - (row.locked || 0) }} / {{ row.stock }}</span>
+              <ElInputNumber v-else v-model="row.stock" class="num-in" :min="0" :controls="false" />
+              <span class="lbl">库存预警 <Tip text="可用库存低于这个数，库存管理里标红并提醒" /></span>
+              <ElInputNumber v-model="row.warn" class="num-in" :min="0" :controls="false" />
+            </div>
+          </div>
+          <ElButton class="add-sku" @click="addSku">+ 添加规格</ElButton>
         </ElCard>
 
-        <!-- ③ 品类参数：字段来自「品类字段配置」，按品类不同 -->
+        <!-- ③ 品类参数：字段来自「分类维护」里配的品类字段，按品类不同 -->
         <ElCard :id="`sec-params`" shadow="never" class="sec">
           <template #header>
             <div class="sec-h"><span class="sec-t">{{ SECS.find((x) => x.k === 'params').t }}</span>
@@ -214,28 +204,17 @@
               <a class="link side-link" @click="router.push(`/product/ship`)">管理</a>
             </ElFormItem></ElCol>
             <ElCol :span="12"><ElFormItem label="现货出货">
-              <ElInputNumber v-model="form.leadDays.stock" :min="0" :controls="false" style="width: 120px" /><span class="unit">天内</span>
+              <ElInputNumber v-model="form.leadDays.stock" :min="0" :controls="false" class="num-in" style="width: 120px" /><span class="unit">天内</span>
               <Tip text="APP 显示「现货 N 天内出货」；定制订单的交期由业务员审核时和客户确认" />
             </ElFormItem></ElCol>
           </ElRow>
         </ElCard>
       </ElForm>
     </div>
-    <!-- 右侧手机实时预览：iframe 打开 APP 的 /preview 页，表单改动 0.5 秒后通过 postMessage 发过去（还没保存也能看） -->
-    <div class="side">
-      <div class="side-h">
-        <span>APP 预览</span>
-        <span class="tip-line">还没保存也能看；按所选国家显示币种和运费</span>
-      </div>
-      <ElRadioGroup v-model="pvLevel" size="small" style="margin-bottom: 8px"><ElRadioButton value="normal">普通会员价</ElRadioButton><ElRadioButton value="vip">VIP 价</ElRadioButton></ElRadioGroup>
-      <ElSelect v-model="pvCountry" size="small" style="width: 110px; margin: 0 0 8px 8px">
-        <ElOption v-for="c in qf.s.countries || COUNTRIES" :key="c" :label="c" :value="c" />
-      </ElSelect>
-      <div class="phone"><iframe ref="frameRef" :src="PREVIEW_URL" class="phone-frame" @load="pushPreview" /></div>
-      <div class="tip-line" style="margin-top: 6px">预览打不开时，确认 APP 开发服务器（端口 {{ APP_PORT }}）已启动。</div>
+    <!-- 右侧手机实时预览（拆到 PreviewPanel.vue） -->
+    <PreviewPanel :form="form" :pv="pv" :sz="sz" :fields="fields" />
     </div>
-    </div>
-    <div v-if="!missing && !picking" class="foot">
+    <div v-if="!missing && !picking && !done" class="foot">
       <ElButton @click="router.push('/product/list')">取消</ElButton>
       <ElButton v-if="form.id" @click="router.push(`/product/edit`)">再新增一个</ElButton>
       <!-- 草稿：没填完也能存（只要名称、货号），不上架；已发布的商品不能退回草稿，只能上 / 下架（参照淘宝卖家后台：出售中 / 仓库中 / 草稿箱） -->
@@ -249,24 +228,27 @@
 
 <script setup lang="ts">
   // @ts-nocheck
-  import { ref, reactive, computed, watch, onBeforeUnmount } from 'vue'
+  import { ref, reactive, computed, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
   import { ElMessage, ElMessageBox } from 'element-plus'
   import { Plus } from '@element-plus/icons-vue'
-  import { useQfStore, CATEGORIES, COUNTRIES } from '@/store/modules/qfDemo'
+  import { useQfStore, COUNTRIES } from '@/store/modules/qfDemo'
   import { templateOf } from '../../../../../shared/qfTemplate.js'
   import { PACK_TYPES } from '../../../../../shared/qfStock.js'
   import { canSee } from '../../../../../shared/qfVisible.js'
-  import RoleBar from '../RoleBar.vue'
   import Tip from './Tip.vue'
+  import WizardSteps from './WizardSteps.vue'
+  import CategoryPick from './CategoryPick.vue'
+  import PublishDone from './PublishDone.vue'
+  import PreviewPanel from './PreviewPanel.vue'
 
   defineOptions({ name: 'QfProductEdit' })
   const qf = useQfStore()
   const route = useRoute()
   const router = useRouter()
-  // 去品类字段配置：新窗口打开，正在填的商品不会丢；那边保存后，这边约 1.5 秒内同步出新字段
+  // 去分类维护配字段（12-07 品类字段配置并进分类维护）：新窗口打开，正在填的商品不会丢；那边保存后，这边约 1.5 秒内同步出新字段
   const goFields = () => {
-    const href = router.resolve({ path: '/product/fields', query: { cat: form.category } }).href
+    const href = router.resolve({ path: '/product/category', query: { cat: form.category } }).href
     window.open(href, '_blank')
   }
   // 主图张数上限，照阿里巴巴国际站（最多 6 张）
@@ -458,9 +440,9 @@
       const isNew = !f.id
       const saved = qf.saveProduct(f)
       const msg = { draft: '草稿已保存，在商品列表「草稿」里能找到', on: '已发布并上架', off: '已发布，当前是下架状态', keep: '已保存' }[mode]
-      // 新增成功时告诉用户系统生成的商品 ID
-      ElMessage.success(isNew ? `${msg}，商品 ID：${saved.gid}` : msg)
-      router.push('/product/list')
+      // 新增：进第三步「发布完成」页（12-07 照 Gemini 向导稿）；编辑已有商品仍提示后回列表
+      if (isNew) done.value = { mode, id: saved.id, gid: saved.gid, code: saved.code, name: saved.name }
+      else { ElMessage.success(msg); router.push('/product/list') }
     } catch (e) { ElMessage.error(e.message) }
   }
 
@@ -468,6 +450,8 @@
   const missing = ref(false)
   const init = () => {
     const id = route.params.id ? Number(route.params.id) : null
+    // 新增时共享数据晚到（qf.loaded 刚变 true）：用户已选好品类在填，不重新载入，否则会被打回第一步
+    if (!id && form.category) return
     const row = id ? qf.getProduct(id) : null
     missing.value = !!id && !row
     load(row)
@@ -479,105 +463,33 @@
 
   // ---------- 先选品类：新增时 form.category 为空就先显示品类卡片 ----------
   const picking = computed(() => !missing.value && !form.id && !form.category)
-  const pickCat = (c) => (form.category = c)
-
-  // ---------- 右侧实时预览 ----------
-  // APP 开发服务器端口见 mobile/vite.config.js；主机名跟后台一致
-  const APP_PORT = 3000
-  const APP_ORIGIN = `${location.protocol}//${location.hostname}:${APP_PORT}`
-  const PREVIEW_URL = `${APP_ORIGIN}/preview`
-  const frameRef = ref()
-  const pvLevel = ref('normal')
-  // 按哪个国家的客户看：决定币种和运费
-  const pvCountry = ref((qf.s.countries || COUNTRIES)[0])
-  /** 把当前表单（含未保存的改动）整理成 APP 商品的样子，发给预览 iframe */
-  const pushPreview = () => {
-    const win = frameRef.value?.contentWindow
-    if (!win) return
-    const p = JSON.parse(JSON.stringify(form))
-    const tplNames = fields.value.map((x) => x.name)
-    p.params = [...tplNames.map((k) => [k, String(pv[k] ?? '').trim()]), ...(form.params || []).filter(([k]) => !tplNames.includes(k))]
-    const ids = p.skus?.length ? p.skus.map((s) => s.id) : ['']
-    p.sizes = Object.fromEntries(ids.filter((id) => sz[id]?.slice(0, 3).every((x) => x)).map((id) => [id, sz[id]]))
-    if (p.skus?.length) {
-      p.priceNormal = Math.min(...p.skus.map((k) => k.priceNormal))
-      p.priceVip = Math.min(...p.skus.map((k) => k.priceVip))
-    } else delete p.skus
-    delete p.ship
-    p.spec = (p.skus || []).map((s) => s.name).filter(Boolean).join(' / ')
-    if (!p.video?.src) delete p.video
-    if (!p.detailImages?.length) delete p.detailImages
-    // APP 预览页固定按 id 0 取预览商品；编辑已有商品时也要改成 0，否则预览一直空白
-    p.id = 0
-    p.name = p.name || '（还没填名称）'
-    win.postMessage({ type: 'qf-preview', product: p, level: pvLevel.value, country: pvCountry.value }, '*')
+  // 发布完成页数据：新增商品保存成功后才有值（第三步）
+  const done = ref(null)
+  // 重选品类时记住原品类，回到选品类页默认选中它
+  const lastCat = ref('')
+  const pickCat = (c) => {
+    // 换了品类：已填的品类参数字段对不上，清掉（重选前已确认）；同一个品类原样保留
+    if (c !== lastCat.value) Object.keys(pv).forEach((k) => delete pv[k])
+    form.category = c
   }
-  let pvTimer = 0
-  watch([form, pv, sz, pvLevel, pvCountry], () => {
-    clearTimeout(pvTimer)
-    pvTimer = setTimeout(pushPreview, 500)
-  }, { deep: true })
-  // APP 预览页准备好后会发 qf-preview-ready，收到就把当前表单推过去（解决 iframe 加载时第一条消息丢失、预览一直空白）
-  const onReady = (e) => {
-    // 按来源窗口认（不比端口），只认右侧这个预览 iframe
-    if (e.source !== frameRef.value?.contentWindow || e.data?.type !== 'qf-preview-ready') return
-    pushPreview()
+  /** 表单里「‹ 重选品类」：已填品类参数时先确认，回到第一步 */
+  const repick = async () => {
+    const filled = Object.values(pv).some((v) => String(v ?? '').trim())
+    if (filled) {
+      const ok = await ElMessageBox.confirm('换品类后，已填的品类参数会清空（其他内容保留）。确定重选品类？', '重选品类', { type: 'warning', confirmButtonText: '重选品类', cancelButtonText: '取消' }).then(() => true, () => false)
+      if (!ok) return
+    }
+    lastCat.value = form.category
+    form.category = ''
   }
-  window.addEventListener('message', onReady)
-  onBeforeUnmount(() => window.removeEventListener('message', onReady))
+  /** 发布完成页「继续新增商品」：清空表单回第一步 */
+  const again = () => {
+    done.value = null
+    lastCat.value = ''
+    load(null)
+  }
+  // 右侧实时预览的逻辑在 PreviewPanel.vue
 </script>
 
-<style scoped>
-  .muted { color: var(--el-text-color-placeholder); font-size: 13px; }
-  .muted.inline { line-height: 32px; }
-  .id { font-family: monospace; font-size: 12px; }
-  .tip-line { width: 100%; font-size: 12px; line-height: 18px; color: var(--el-text-color-secondary); margin-bottom: 8px; }
-  .imgs { display: flex; flex-wrap: wrap; gap: 10px; }
-  .img-box { width: 104px; }
-  .img { width: 104px; height: 104px; border-radius: 6px; border: 1px solid var(--el-border-color-lighter); display: block; object-fit: cover; background: #000; }
-  .img-ops { display: flex; justify-content: space-between; font-size: 12px; margin-top: 4px; }
-  .img-ops span { cursor: pointer; color: var(--el-color-primary); }
-  .img-ops .first { cursor: default; color: var(--el-text-color-secondary); }
-  .img-ops .del { color: var(--el-color-danger); }
-  .add { width: 104px; height: 104px; border: 1px dashed var(--el-border-color); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--el-text-color-secondary); cursor: pointer; }
-  .add:hover { border-color: var(--el-color-primary); color: var(--el-color-primary); }
-  .sku-img { position: relative; width: 44px; height: 44px; margin: 0 auto; }
-  .sku-img .el-image { width: 44px; height: 44px; border-radius: 4px; }
-  .sku-img .x { position: absolute; top: -6px; right: -6px; width: 16px; height: 16px; line-height: 16px; border-radius: 50%; background: var(--el-color-danger); color: #fff; font-size: 12px; cursor: pointer; }
-  .sku-add { width: 44px; height: 44px; border: 1px dashed var(--el-border-color); border-radius: 4px; line-height: 42px; color: var(--el-text-color-secondary); cursor: pointer; }
-  .size { display: flex; gap: 4px; }
-  .size .el-input-number { width: 54px; }
-  .size.wide .el-input-number { width: 110px; }
-  .unit { margin-left: 6px; color: var(--el-text-color-secondary); font-size: 13px; }
-  /* 独立编辑页：左边表单从上到下，顶部吸顶锚点导航，底部吸底保存栏 */
-  .edit-page { padding-bottom: 72px; }
-  /* 左表单 + 右预览；右侧吸顶，滚动表单时预览一直可见 */
-  .cols { display: flex; gap: 16px; align-items: flex-start; }
-  .main { flex: 1; min-width: 0; }
-  .side { width: 340px; flex: none; position: sticky; top: 0; }
-  .side-h { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; font-weight: 600; }
-  .phone { width: 340px; height: 640px; border: 8px solid #1d2129; border-radius: 28px; overflow: hidden; background: #fff; box-sizing: border-box; }
-  .phone-frame { width: 100%; height: 100%; border: 0; display: block; }
-  /* 选品类卡片 */
-  .cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-  .cat { border: 1px solid var(--el-border-color-lighter); border-radius: 8px; padding: 14px; cursor: pointer; transition: all 0.15s; }
-  .cat:hover { border-color: var(--el-color-primary); box-shadow: 0 2px 8px rgba(17, 113, 248, 0.12); }
-  .cat-n { font-size: 16px; font-weight: 600; }
-  .cat-f { font-size: 12px; color: var(--el-color-primary); margin-top: 4px; }
-  .cat-k { font-size: 12px; color: var(--el-text-color-secondary); margin-top: 6px; line-height: 18px; }
-  .tip-line a { color: var(--el-color-primary); cursor: pointer; }
-  .nav { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 4px; padding: 10px 16px; margin-bottom: 12px; background: var(--el-bg-color); border: 1px solid var(--el-border-color-lighter); border-radius: 6px; }
-  .nav-t { font-size: 16px; font-weight: 600; margin-right: 16px; }
-  .nav a { padding: 4px 10px; border-radius: 4px; font-size: 13px; color: var(--el-text-color-regular); cursor: pointer; }
-  .nav a:hover { background: var(--el-fill-color-light); color: var(--el-color-primary); }
-  .sec { margin-bottom: 12px; scroll-margin-top: 64px; }
-  .sec-t { font-weight: 600; }
-  .sec-h { display: flex; justify-content: space-between; align-items: center; }
-  .req { font-style: normal; font-size: 12px; font-weight: normal; color: var(--el-color-danger); margin-left: 6px; }
-  .side-link { margin-left: 10px; white-space: nowrap; }
-  .vis-sum { font-size: 13px; color: var(--el-text-color-regular); margin: -6px 0 12px 88px; }
-  .vis-sum b { color: var(--el-color-primary); }
-  .warn-t { color: var(--el-color-danger); }
-  .link { font-size: 13px; color: var(--el-color-primary); cursor: pointer; }
-  .foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; justify-content: flex-end; gap: 12px; padding: 12px 24px; background: var(--el-bg-color); border-top: 1px solid var(--el-border-color-lighter); box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.04); }
-</style>
+<!-- 页面样式全部在 edit-comfort.css；预览栏、选品类、发布完成各自在组件里 -->
+<style scoped src="./edit-comfort.css"></style>

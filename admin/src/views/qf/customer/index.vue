@@ -5,11 +5,10 @@
   - 审核后修改等级、分组在「客户管理」
 -->
 <template>
-  <div class="page">
-    <RoleBar />
+  <div class="page qf-page">
     <ElCard shadow="never">
       <ElTabs v-model="tab">
-        <ElTabPane :label="`待审核 (${qf.pendingCustomers.length})`" name="pending" />
+        <ElTabPane :label="`待审核 ${qf.pendingCustomers.length}`" name="pending" />
         <ElTabPane label="已拒绝" name="refused" />
       </ElTabs>
       <ElTable :data="list" border>
@@ -37,7 +36,7 @@
       </ElTable>
     </ElCard>
 
-    <ElDialog v-model="dlg" title="注册审核" width="480px">
+    <ElDialog v-model="dlg" class="qf-dialog" title="注册审核" width="480px">
       <ElDescriptions v-if="cur" :column="1" border size="small">
         <ElDescriptionsItem label="公司名称">{{ cur.company }}</ElDescriptionsItem>
         <ElDescriptionsItem label="联系人">{{ cur.contact }} / {{ cur.phone }}</ElDescriptionsItem>
@@ -64,7 +63,6 @@
   import { ref, reactive, computed } from 'vue'
   import { ElMessage } from 'element-plus'
   import { useQfStore } from '@/store/modules/qfDemo'
-  import RoleBar from '../RoleBar.vue'
 
   defineOptions({ name: 'QfCustomerAudit' })
   const qf = useQfStore()

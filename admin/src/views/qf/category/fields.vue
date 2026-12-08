@@ -4,12 +4,11 @@
 -->
 <template>
   <!-- 整页撑满内容区（框架的 --art-full-height），左右卡片填满剩下的高度，底边固定；字段多了表格内部滚动 -->
-  <div class="page fill">
-    <RoleBar />
+  <div class="page qf-page fill">
     <ElAlert type="info" :closable="false" show-icon class="mb">
       <template #title>商品字段分三层：这里只配第 2 层「品类参数」</template>
       <div class="layers">
-        <div><b>① 通用字段</b>：商品名称、货号、品牌、型号、适配车型、国家分类、每箱数量、默认包装、定制加工、图片、运费模板。所有商品都有，固定不用配。</div>
+        <div><b>① 通用字段</b>：商品名称、货号、品牌、型号、适配车型、售卖国家/地区、每箱数量、默认包装、定制加工、图片、运费模板。所有商品都有，固定不用配。</div>
         <div><b>② 品类参数</b>：每个品类不一样，如整流器的线数、功率，高压包的发动机缸数。在下面按品类配置。</div>
         <div><b>③ 规格</b>：影响价格和库存的型号 / 套装，在商品编辑页「规格」里逐个填。按品类配置规格维度（如针数、电压）放在 12-05 之后。</div>
       </div>
@@ -100,7 +99,6 @@
   import { useQfStore, CATEGORIES } from '@/store/modules/qfDemo'
   import { CATEGORY_TEMPLATES, MOVED_TO_COMMON } from '../../../../../shared/qfCatalog.js'
   import { templateOf } from '../../../../../shared/qfTemplate.js'
-  import RoleBar from '../RoleBar.vue'
 
   defineOptions({ name: 'QfCategoryFields' })
   const qf = useQfStore()
@@ -117,7 +115,7 @@
   // 载入时从商品里补上来的在用字段个数（模板里原来没有）
   const extraCnt = ref(0)
   // 通用字段：商品编辑页「基础信息」里固定的，展示给用户看清楚哪些不用在品类里配
-  const COMMON = ['商品名称', '货号', '品牌', '型号', '适配车型', '国家分类', '每箱数量', '默认包装', '定制加工']
+  const COMMON = ['商品名称', '货号', '品牌', '型号', '适配车型', '售卖国家/地区', '每箱数量', '默认包装', '定制加工']
   // 有没改完没保存的内容（切品类、离开时提醒）
   const dirty = computed(() => JSON.stringify(rows.value) !== snap.value)
   const used = computed(() => qf.s.products.filter((p) => p.category === cur.value).length)
@@ -206,7 +204,7 @@
   .tbl-box { flex: 1; min-height: 0; }
   /* 左边品类多了也在卡片里滚动，不把卡片撑高 */
   .cats { flex: 1; min-height: 0; overflow-y: auto; }
-  .h-t { font-weight: 600; font-size: 15px; }
+  .h-t { font-weight: 600; font-size: var(--qf-fs-lg); }
   .common { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; margin-bottom: 10px; background: var(--el-fill-color-lighter); border-radius: 4px; }
   .c-l { font-size: 12px; color: var(--el-text-color-secondary); }
   .sub { font-style: normal; font-weight: normal; font-size: 12px; color: var(--el-text-color-secondary); margin-left: 8px; }

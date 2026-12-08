@@ -394,7 +394,7 @@ onMounted(() => {
 .total-amount {
   font-size: 16px;
   font-weight: bold;
-  color: var(--danger-color);
+  color: var(--price-color);
 }
 
 /* 产品名称 */
@@ -415,13 +415,13 @@ onMounted(() => {
 
 .price-symbol {
   font-size: 16px;
-  color: var(--danger-color);
+  color: var(--price-color);
 }
 
 .price-value {
   font-size: 24px;
   font-weight: bold;
-  color: var(--danger-color);
+  color: var(--price-color);
 }
 
 .price-original {

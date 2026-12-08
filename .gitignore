@@ -1,0 +1,28 @@
+# 项目根目录（admin/、mobile/ 各自还有自己的 .gitignore）
+node_modules/
+dist/
+
+# 各家 AI 编码工具的本机配置，不入库
+# .claude/ 是第三方工具 SDAD（AxureMart）的配置，其中 agentpm-knowledge/ 是 AxureMart 商业资产，不能放进公开仓库；
+# 接手的人要用同一套规则，自己安装：npx sdad-agentpm@latest init
+.claude/
+.agents/
+.codex/
+.cursor/
+.gemini/
+.kiro/
+.trae/
+.windsurfrules
+.vscode/
+
+# 改版前的打包备份，只在本机留着
+备份/
+
+# ProtoMart 部署脚本：里面写着账号密码，脚本自己也注明不要提交
+protomart-deploy.cjs
+mobile/protomart-deploy.cjs
+
+# 系统文件
+.DS_Store
+Thumbs.db
+~$*

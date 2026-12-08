@@ -11,7 +11,7 @@ import { headerBarConfig } from './headerBar'
 const appConfig: SystemConfig = {
   // 系统信息
   systemInfo: {
-    name: '高保真原型框架' // 系统名称（前端写死，不再从后端获取）
+    name: '奇峰商品管理后台' // 系统名称（前端写死，不再从后端获取）；12-08 用户定
   },
   // 系统主题
   systemThemeStyles: {
@@ -61,10 +61,11 @@ const appConfig: SystemConfig = {
   themeList: [
     {
       theme: MenuThemeEnum.DESIGN,
-      background: '#FFFFFF',
-      systemNameColor: 'var(--art-text-gray-800)',
-      iconColor: '#6B6B6B',
-      textColor: '#29343D',
+      // UI 规范 V3：侧栏不加底色，直接落在页面底色上
+      background: 'transparent',
+      systemNameColor: 'var(--qf-text-1)',
+      iconColor: 'var(--qf-text-2)',
+      textColor: 'var(--qf-text-1)',
       img: configImages.menuStyles.design
     },
     {
@@ -96,7 +97,7 @@ const appConfig: SystemConfig = {
   ],
   // 系统主色
   systemMainColor: [
-    '#165DFF',
+    '#1966FF', // 后台 UI 规范 V3 主色（原 #165DFF）
     '#B48DF3',
     '#1D84FF',
     '#60C041',

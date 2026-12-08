@@ -5,7 +5,7 @@
   height: 100vh;
   user-select: none;
   scrollbar-width: none;
-  border-right: 1px solid var(--art-border-color);
+  border-right: 0; // UI 规范 V3：侧栏不画右边线
   width: auto;
   flex-shrink: 0;
 
@@ -169,6 +169,13 @@
 @media only screen and (max-width: $device-ipad) {
   .layout-sidebar {
     width: 0;
+
+    // 窄屏侧栏是盖在内容上的浮层，透明底会透出页面，这里补上页面底色（压过行内 transparent）
+    .menu-left,
+    .menu-left .header,
+    .menu-left .el-menu {
+      background: var(--qf-bg-page) !important;
+    }
 
     .header {
       height: 50px;

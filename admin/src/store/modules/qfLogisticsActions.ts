@@ -47,11 +47,11 @@ export function logisticsActions(ctx) {
     sh.handover = { carrier, date: f.date, inNo: String(f.inNo || '').trim(), photos: f.photos || [], by: ctx.roleName(), time: nowStr() }
     if (f.mode === 'express') {
       push(sh, '已发货', `${carrier} 已取件，运单号 ${billNo}`)
-      ctx.log(o, `交接快递（出库单 ${sh.no}）：${carrier} 运单号 ${billNo}`, f.remark)
+      ctx.log(o, `登记物流·快递（出库单 ${sh.no}）：${carrier} 运单号 ${billNo}`, f.remark)
       markSent(o, sh, { forwarder: carrier, billNo, containerNo: '', etd: '', eta: '', bills: [], remark: String(f.remark || '').trim() }, true)
     } else {
       push(sh, '已交货代', `${f.date} 交给货代 ${carrier}${sh.handover.inNo ? `，入仓单号 ${sh.handover.inNo}` : ''}，等待开船`)
-      ctx.log(o, `交货代（出库单 ${sh.no}）：${carrier}，${f.date}`, f.remark)
+      ctx.log(o, `登记物流·交货代（出库单 ${sh.no}）：${carrier}，${f.date}`, f.remark)
       ctx.notify(o, '已交货代', `出库单 ${sh.no} 已交给货代 ${carrier}，开船后会更新提单号`)
     }
   }

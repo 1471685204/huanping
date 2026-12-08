@@ -4,11 +4,14 @@
  */
 import { defineStore } from 'pinia'
 import { reactive, computed, watch } from 'vue'
+import { showToast } from 'vant'
 import { setToken, removeToken } from '@/utils/storage'
 import { createSync, api } from '@/utils/qfSync'
 import { DEMO_CODE } from '@/utils/account'
 import { shipRule as shipRuleOf, shipFeeOf as calcShip } from '../../../shared/qfShip.js'
-import { seed, RATES } from '../../../shared/qfSeed'
+import { seed } from '../../../shared/qfSeed'
+import { currencyOf, regCountries } from '../../../shared/qfRegions.js'
+import { stateOf, canOrder } from '../../../shared/qfAccountState.js'
 import { availOf, lockStock, unitPrice, skuOf } from '../../../shared/qfStock'
 import { canSee } from '../../../shared/qfVisible.js'
 const CUR_KEY = 'qf_app_current' // 当前登录账号只存在本机，不同步到后台
@@ -32,6 +35,15 @@ export const useDemoStore = defineStore('qfDemo', () => {
   // ========== 账号（1-3、6-8、92、93、95、96） ==========
   const user = computed(() => state.customers.find((u) => u.account === state.current) || null)
   const isApproved = computed(() => user.value?.status === 'approved')
+  // 账户状态（12-07）：后台可以暂停下单或停用；暂停时 APP 照常浏览，只是不能提交订单
+  const orderBlocked = computed(() => !!user.value && !canOrder(user.value))
+  // 已登录的客户被后台停用：同步到就退出登录，回到登录页并提示
+  watch(() => stateOf(user.value), (v) => {
+    if (!user.value || v !== 'disabled') return
+    logout()
+    showToast('账户已停用，如有疑问请联系业务员')
+    import('@/router').then(({ default: r }) => r.replace('/login'))
+  })
   // 验证码：6 位数字。演示固定 123456；正式环境由后端发送，10 分钟有效，60 秒可重发
   const checkCode = (code) => {
     if (code !== DEMO_CODE) throw new Error(`验证码错误（演示验证码 ${DEMO_CODE}）`)
@@ -43,6 +55,8 @@ export const useDemoStore = defineStore('qfDemo', () => {
   const register = (f) => {
     checkCode(f.code)
     if (hasAccount(f.account)) throw new Error(f.accountType === 'email' ? '该邮箱已注册，请直接登录' : '该手机号已注册，请直接登录')
+    // 只能选后台开放注册的国家（12-07）；正式环境由后端校验
+    if (!regCountries(state).some((c) => c.name === f.country)) throw new Error(`暂未开放「${f.country}」注册，请联系业务员`)
     state.customers.push({
       id: Date.now(), accountType: f.accountType, account: f.account, pwd: f.pwd, company: f.company, contact: f.contact,
       phone: f.phone, country: f.country, status: 'pending', level: 'normal', groups: [], regTime: now()
@@ -55,6 +69,8 @@ export const useDemoStore = defineStore('qfDemo', () => {
     // 分开提示，方便客户自查（和 Google 一样）：账号不存在 / 密码不对
     if (!u) throw new Error(account.includes('@') ? '该邮箱未注册' : `${account} 未注册，请确认国家区号和号码`)
     if (u.pwd !== pwd) throw new Error('密码错误')
+    // 停用的账户不能登录（12-07）
+    if (stateOf(u) === 'disabled') throw new Error('账户已停用，如有疑问请联系业务员')
     state.current = u.account
     setToken(`qf_token_${u.account}`)
   }
@@ -86,8 +102,9 @@ export const useDemoStore = defineStore('qfDemo', () => {
   const shelf = computed(() => state.products.filter(canView))
   // 可用库存：传规格就看这个规格的，不传看产品合计
   const available = (p, skuId) => availOf(p, skuId)
-  // 汇率换算：人民币 → 客户所在国家货币（演示汇率，见 shared/qfSeed.js RATES）
-  const currency = computed(() => RATES[preview.product ? preview.country : user.value?.country] || null)
+  // 汇率换算：人民币 → 客户所在国家货币
+  // 12-07 起币种来自国家字典、汇率来自后台「国家/地区」页（db.regions），见 shared/qfRegions.js
+  const currency = computed(() => currencyOf(state, preview.product ? preview.country : user.value?.country))
   const local = (cny) => {
     const r = currency.value
     if (!r) return ''
@@ -181,6 +198,8 @@ export const useDemoStore = defineStore('qfDemo', () => {
   // ========== 提交订单（26、35、85） ==========
   /** 勾选的商品生成一个批次订单；没勾选的继续留在订单库；下单即锁定库存 */
   const submitOrder = (addrId, note) => {
+    // 后台暂停下单 / 停用的账户不能提交新订单（12-07，正式环境由后端校验）
+    if (!canOrder(user.value)) throw new Error('账户已暂停下单，请联系业务员')
     const items = checkedItems.value
     if (!items.length) throw new Error('请先勾选要下单的商品')
     const addr = addrList.value.find((a) => a.id === addrId)
@@ -253,7 +272,7 @@ export const useDemoStore = defineStore('qfDemo', () => {
   const getOrder = (no) => state.orders.find((o) => o.no === no)
 
   return {
-    state, ready, online, loaded, resetDemo, user, isApproved, hasAccount, register, login, resetPwd, logout,
+    state, ready, online, loaded, resetDemo, user, isApproved, orderBlocked, hasAccount, register, login, resetPwd, logout,
     priceOf, levelText, getProduct, canView, shelf, available, currency, local, localOnly, money, symbol, toLocal, shipFee, shipRule, shipCountry, skuOf,
     lib, libVisible, addToLib, removeFromLib, checkedItems, lineAmount, checkedAmount, checkedFee, checkedTotal,
     addrList, saveAddr, removeAddr, defaultAddr, submitOrder, cancelOrder, myOrders, getOrder,

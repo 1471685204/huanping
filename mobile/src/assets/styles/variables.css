@@ -1,33 +1,48 @@
 /*
- * 全局视觉变量（2026-12-04 统一改版）
- * 规则见项目根目录「视觉规范.md」：页面里只用这里的颜色变量，不写死色值。
- * 换主色只改 --primary-color / --primary-light 两行。
+ * 全局视觉变量。2026-12-08 用户定：蓝白色调，主色 #1966FF，价格橙 #FF5000（同 1688 / 移动端_ui.md）。
+ * 页面里不要再写死颜色，一律用这里的变量。
  */
 :root {
   /* 主题色 */
-  --primary-color: #1171f8;
-  --primary-light: #e8f3ff; /* 主色浅底：选中态、提示条 */
+  --primary-color: #1966ff; /* 白底上对比度 4.79，可用于文字 */
+  --primary-light: #eef4ff; /* 浅蓝底：标签、选中底、提示条 */
+  --primary-lighter: #f5f8ff; /* 更淡的蓝：页面顶部渐变起点 */
+  --primary-border: #c7d9ff;
+  --primary-dark: #0f4fd6; /* 按下态 */
+  --primary-soft: #4d8bff;
+  --info-color: var(--primary-color);
   --success-color: #00b42a;
   --warning-color: #ff7d00;
   --warning-light: #fff7e8; /* 警告浅底：定制要求、提示标签 */
-  --danger-color: #f53f3f; /* 价格、金额、错误统一用这个 */
-  --info-color: var(--primary-color);
+  --danger-color: #f53f3f; /* 缺货、删除、校验错误 */
+  --danger-light: #fff1f0;
+  --price-color: #ff5000; /* 只给金额用：字号 ≥ 14 且加粗（白底对比 3.28，属大号粗体档） */
+  --price-light: #fff3ed;
+  --price-border: #ffc2a8;
+  --header-gradient: linear-gradient(180deg, var(--primary-lighter) 0%, var(--bg-page) 100%);
+  --banner-gradient: linear-gradient(110deg, var(--primary-color) 0%, var(--primary-soft) 100%);
+  --action-gradient: linear-gradient(90deg, #ff7a3d, var(--price-color));
 
-  /* 文字色：只用这一套灰 */
-  --text-primary: #1d2129; /* 标题、正文、值 */
-  --text-secondary: #4e5969; /* 次要正文 */
-  --text-tertiary: #86909c; /* 字段名、辅助信息、时间 */
-  --text-disabled: #86909c; /* 旧名，等同 tertiary */
-  --text-placeholder: #c9cdd4; /* 占位提示、未到达状态 */
+  /*
+   * 文字色：12-08 v4（APP-UI规范-v4.md 2.1）只有三级灰。
+   * 白底对比：一级 17.7 / 二级 5.2（灰底 4.8）/ 占位 2.3（只给占位、箭头、不可用）。
+   * --text-tertiary 是旧变量名，等同二级，页面逐步改用 --text-secondary。
+   */
+  --text-primary: #161823;
+  --text-secondary: #6b6d75;
+  --text-tertiary: var(--text-secondary);
+  --text-placeholder: #a8aab0;
+  --text-disabled: #c9cbd0;
 
-  /* 背景色 */
-  --bg-page: #f2f3f5; /* 页面底色（卡片之间的灰缝） */
+  /* 背景色：v4 改中性灰（原 #F4F6FA 偏蓝） */
+  --bg-page: #f5f6f8;
   --bg-card: #ffffff;
-  --bg-fill: #f7f8fa; /* 卡片内的浅灰块：表头、规格底、图片占位 */
+  --bg-fill: #f5f6f8; /* 卡片里的浅灰块、灰标签底、次按钮底、搜索框底 */
 
-  /* 线 */
-  --border-color: #e5e6eb; /* 输入框、标签描边 */
-  --line-color: #f2f3f5; /* 卡片内分隔线 */
+  /* 线：卡片之间不画线；卡片内行间用 --line-color 0.5px */
+  --border-color: #e5e6eb;
+  --line-color: #eff0f2;
+  --shadow-bar: 0 -2px 10px rgba(0, 0, 0, 0.05); /* 吸底栏上投影 */
 
   /* 间距 */
   --spacing-xs: 0.107rem; /* 4px */
@@ -36,10 +51,20 @@
   --spacing-lg: 0.64rem; /* 24px */
   --spacing-xl: 0.853rem; /* 32px */
 
-  /* 圆角 */
-  --radius-sm: 0.107rem; /* 4px */
-  --radius-md: 0.213rem; /* 8px */
-  --radius-lg: 0.427rem; /* 16px */
+  /* 圆角：v4 只有 4 / 8 / 12 + 胶囊 999 */
+  --radius-sm: 4px; /* 标签、商品小图 */
+  --radius-md: 8px; /* 卡片内浅灰块、输入框、非胶囊按钮 */
+  --radius-lg: 12px; /* 旧名，等同卡片 */
+  --radius-card: 12px; /* 白卡片、弹窗顶部 */
+  --radius-sub: 8px; /* 卡片内浅灰块、规格图 */
+  --radius-pill: 999px;
+
+  /* 字号：v4 只有 6 档（375 设计稿 px，pxtorem 会转） */
+  --fs-num: 20px; /* 大数字、金额总计，600 */
+  --fs-title: 17px; /* 导航标题、个人页公司名，600 */
+  --fs-body: 15px; /* 卡片标题(600)、商品名(600)、列表行、表单(400) */
+  --fs-aux: 13px; /* 说明、时间、更多、分组标题 */
+  --fs-mini: 11px; /* 角标、底栏文字、小标签 */
 }
 
 /* Vant 主题：让组件和自己写的部分用同一套颜色、字号 */
@@ -57,27 +82,88 @@
   --van-background-2: var(--bg-card);
   --van-active-color: var(--bg-fill);
 
-  /* 列表行：14px 正文，行高放松一点 */
-  --van-cell-font-size: 14px;
+  /* 列表行（v4 2.5）：15 正文，行高 22 + 上下 15 = 单行 52 */
+  --van-cell-font-size: 15px;
   --van-cell-line-height: 22px;
-  --van-cell-vertical-padding: 12px;
-  --van-cell-label-font-size: 12px;
-  --van-cell-label-color: var(--text-tertiary);
-  --van-cell-value-color: var(--text-primary);
+  --van-cell-vertical-padding: 15px;
+  --van-cell-label-font-size: 13px;
+  --van-cell-label-color: var(--text-secondary);
+  --van-cell-value-color: var(--text-secondary);
+  --van-cell-icon-size: 20px;
+  --van-cell-right-icon-color: var(--text-placeholder);
 
-  /* 分组：白色圆角卡片，标题加粗深色（照 1688） */
-  --van-cell-group-inset-radius: 8px;
+  /* 分组（v4 第 3 节设置页式）：白卡 12 圆角；标题在卡片外，13 常规二级灰 */
+  --van-cell-group-inset-radius: 12px;
   --van-cell-group-inset-padding: 0 12px;
-  --van-cell-group-title-color: var(--text-primary);
-  --van-cell-group-title-font-size: 16px;
-  --van-cell-group-inset-title-padding: 16px 16px 8px 12px;
+  --van-cell-group-title-color: var(--text-secondary);
+  --van-cell-group-title-font-size: 13px;
+  --van-cell-group-title-line-height: 18px;
+  --van-cell-group-inset-title-padding: 20px 16px 8px 16px;
 
-  --van-nav-bar-title-font-size: 16px;
+  /* 导航栏：17 粗，白底，无线 */
+  --van-nav-bar-height: 44px;
+  --van-nav-bar-title-font-size: 17px;
   --van-nav-bar-title-text-color: var(--text-primary);
-  --van-tabbar-item-active-color: var(--primary-color);
-  --van-tabbar-item-text-color: var(--text-tertiary);
-  --van-button-default-height: 40px;
-  --van-button-normal-font-size: 14px;
-  --van-tag-font-size: 12px;
+  /* 底栏：选中黑字粗、图标主色（图标颜色在 Tabbar.vue），未选二级灰 */
+  --van-tabbar-item-active-color: var(--text-primary);
+  --van-tabbar-item-text-color: var(--text-secondary);
+  --van-tabbar-item-font-size: 11px;
+  --van-tabbar-item-icon-size: 24px;
+  --van-tabbar-item-icon-margin-bottom: 2px;
+  /* 按钮：主 44，次按钮浅灰底黑字无边，小按钮 32 */
+  --van-button-default-height: 44px;
+  --van-button-normal-font-size: 15px;
+  --van-button-default-font-size: 15px;
+  --van-button-default-background: var(--bg-fill);
+  --van-button-default-border-color: var(--bg-fill);
+  --van-button-default-color: var(--text-primary);
+  --van-button-small-height: 32px;
+  --van-button-small-font-size: 13px;
+  --van-button-radius: 8px;
+  /* 标签：11 号，圆角 4，内边距 2×6 */
+  --van-tag-font-size: 11px;
+  --van-tag-line-height: 16px;
+  --van-tag-padding: 2px 6px;
+  --van-tag-radius: 4px;
   --van-field-placeholder-text-color: var(--text-placeholder);
+  --van-field-label-color: var(--text-primary);
+  /* Tab：未选 15 二级灰，选中 15 粗黑 + 16×3 主色短条 */
+  --van-tabs-line-height: 44px;
+  --van-tabs-bottom-bar-width: 16px;
+  --van-tabs-bottom-bar-height: 3px;
+  --van-tab-font-size: 15px;
+  --van-tab-text-color: var(--text-secondary);
+  --van-tab-active-text-color: var(--text-primary);
+  /* 开关：iOS 尺寸 51×31 */
+  --van-switch-size: 27px;
+  --van-switch-width: 51px;
+  --van-switch-height: 31px;
+  --van-switch-node-size: 27px;
+  --van-switch-background: #e9e9eb;
+  /* 角标 */
+  --van-badge-background: var(--danger-color);
+  --van-badge-font-size: 11px;
+  --van-badge-size: 16px;
+
+  /* 12-08 蓝白改版：提示条从默认橙黄改成浅蓝（都是说明类提示，不是警告） */
+  --van-notice-bar-background: var(--primary-light);
+  --van-notice-bar-text-color: var(--primary-color);
+  /* 步进器：浅灰底按钮 + 正文色（移动端_ui.md 3.2） */
+  --van-stepper-background: var(--bg-fill);
+  --van-stepper-button-icon-color: var(--text-primary);
+  --van-stepper-input-text-color: var(--text-primary);
+  --van-stepper-button-disabled-icon-color: var(--text-disabled);
+  --van-checkbox-checked-icon-color: var(--primary-color);
+  --van-checkbox-border-color: var(--text-disabled);
+  --van-tabs-bottom-bar-color: var(--primary-color);
+  --van-nav-bar-icon-color: var(--text-primary);
+  --van-nav-bar-text-color: var(--primary-color);
+  --van-tabbar-background: rgb(255 255 255 / 96%);
+  --van-tabbar-height: 50px;
+  /* 12-08 v4 收尾：Vant 默认 14 / 12 / 16 的字号对到 15 / 13 / 17 */
+  --van-notice-bar-font-size: 13px;
+  --van-card-font-size: 13px;
+  --van-card-price-font-size: 13px;
+  --van-card-price-integer-font-size: 17px;
+  --van-field-word-limit-font-size: 13px;
 }

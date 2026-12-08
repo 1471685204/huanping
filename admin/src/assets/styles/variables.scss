@@ -78,7 +78,7 @@
   --art-root-card-border-color: #f1f1f4; // 根卡片边框色
 
   // 主要背景色
-  --art-bg-color: #f2f2f6; // 页面底部背景色
+  --art-bg-color: var(--qf-bg-page); // 页面底部背景色（UI 规范 V3，原 #f2f2f6）
   --art-main-bg-color: #ffffff; // 主内容区背景色
 }
 

@@ -53,7 +53,9 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { DIAL_COUNTRIES, getCountry, flagUrl } from '@/mock/dialCodes'
+import { getCountry, flagUrl, toDialList } from '@/mock/dialCodes'
+import { useDemoStore } from '@/stores/demoStore'
+import { regCountries, allCountries } from '../../../../shared/qfRegions.js'
 
 defineOptions({ inheritAttrs: false })
 const props = defineProps({
@@ -61,8 +63,12 @@ const props = defineProps({
   country: { type: String, default: '' },
   label: { type: String, default: '手机号' },
   placeholder: { type: String, default: '请输入手机号' },
-  rules: { type: Array, default: () => [] }
+  rules: { type: Array, default: () => [] },
+  // reg：只列后台开放注册的国家（注册页用）；all：全部国家，开放注册的排前面（登录、找回密码、收货地址用）
+  scope: { type: String, default: 'all' }
 })
+const store = useDemoStore()
+const DIAL_COUNTRIES = computed(() => toDialList(props.scope === 'reg' ? regCountries(store.state) : allCountries(store.state)))
 const emit = defineEmits(['update:modelValue', 'update:country'])
 
 const show = ref(false)
@@ -70,15 +76,16 @@ const kw = ref('')
 const cur = computed(() => getCountry(props.country))
 const filtered = computed(() => {
   const k = kw.value.trim().toLowerCase().replace('+', '')
-  if (!k) return DIAL_COUNTRIES
-  return DIAL_COUNTRIES.filter((c) => c.name.includes(k) || c.en.toLowerCase().includes(k) || c.dial.includes(k))
+  if (!k) return DIAL_COUNTRIES.value
+  return DIAL_COUNTRIES.value.filter((c) => c.name.includes(k) || c.en.toLowerCase().includes(k) || c.dial.includes(k))
 })
 // 只允许数字；用户如果把区号也粘贴进来（如 +2348030000001），自动去掉区号部分
+// 开头的 0 是当地拨号前缀（如尼日利亚 0803…），输入时就去掉，让客户看到的和保存的一致（12-07）
 const onInput = (e) => {
   let v = e.target.value.replace(/[^\d+]/g, '')
   const d = cur.value.dial
   if (v.startsWith(d)) v = v.slice(d.length)
-  v = v.replace(/\D/g, '')
+  v = v.replace(/\D/g, '').replace(/^0+/, '')
   e.target.value = v
   emit('update:modelValue', v)
 }
@@ -88,7 +95,7 @@ const pick = (c) => {
   kw.value = ''
 }
 // 没传国家时默认第一个，保证区号始终有值
-if (!props.country) emit('update:country', DIAL_COUNTRIES[0].name)
+if (!props.country && DIAL_COUNTRIES.value[0]) emit('update:country', DIAL_COUNTRIES.value[0].name)
 </script>
 
 <style scoped>

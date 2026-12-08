@@ -3,7 +3,7 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-weight: 450;
+  font-weight: 400; /* 12-07 由 450 改回 400：450 在部分安卓字体上渲染发虚，规范只用 400 / 600 */
 }
 
 html,

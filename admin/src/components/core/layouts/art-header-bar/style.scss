@@ -3,7 +3,7 @@
 
 .layout-top-bar {
   width: 100%;
-  background-color: var(--art-bg-color) !important;
+  background-color: transparent !important; // UI 规范 V3：透明，露出页面顶部淡蓝渐变
   transition: all 0.3s ease-in-out;
 
   &.tab-card,

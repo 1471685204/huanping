@@ -3,7 +3,7 @@
   act：handover 交接（仓库出库后把货交出去，选海运 / 快递）/ send 补填或修改发货信息（海运拿到提单号后）/ track 更新物流节点
 -->
 <template>
-  <ElDialog :model-value="modelValue" :title="title" width="620px" @update:model-value="(v) => emit('update:modelValue', v)">
+  <ElDialog :model-value="modelValue" class="qf-dialog" :title="title" width="620px" @update:model-value="(v) => emit('update:modelValue', v)">
     <ElForm label-width="110px">
       <!-- 交接：海运交货代 / 快递交快递员 -->
       <template v-if="act === 'handover'">
@@ -24,7 +24,7 @@
           <ElDatePicker v-model="f.date" type="date" value-format="YYYY-MM-DD" style="width: 100%" />
         </ElFormItem>
         <ElFormItem v-if="f.mode === 'sea'" label="入仓单号"><ElInput v-model="f.inNo" placeholder="选填，货代仓库给的进仓编号" /></ElFormItem>
-        <ElFormItem label="交接照片">
+        <ElFormItem label="照片">
           <ElUpload list-type="picture-card" :auto-upload="false" :file-list="f.photos.map((u, k) => ({ name: `照片${k + 1}`, url: u }))" accept="image/*" multiple
             :on-change="(x) => addImg(f.photos, x)" :on-remove="(x) => rmImg(f.photos, x.url)"><ElIcon><Plus /></ElIcon></ElUpload>
         </ElFormItem>
@@ -85,8 +85,9 @@
   const sh = computed(() => (props.o.shipments || []).find((x) => x.no === props.shNo))
   // 海运还是快递：交接过就按交接时选的，没交接（旧数据直接填发货信息）按海运
   const isSea = computed(() => (sh.value?.mode || 'sea') === 'sea')
-  const title = computed(() => `${{ handover: '登记交接', send: sh.value?.logistics ? '修改发货信息' : isSea.value ? '补填提单号' : '补填运单号', track: '更新物流状态' }[props.act]} · ${props.shNo}`)
-  const okText = computed(() => ({ handover: '确认交接', send: sh.value?.logistics ? '保存' : '确认发货', track: '保存' }[props.act]))
+  // 12-07 用户：「交接」改叫「登记物流」
+  const title = computed(() => `${{ handover: '登记物流', send: sh.value?.logistics ? '修改发货信息' : isSea.value ? '补填提单号' : '补填运单号', track: '更新物流状态' }[props.act]} · ${props.shNo}`)
+  const okText = computed(() => ({ handover: '确认登记', send: sh.value?.logistics ? '保存' : '确认发货', track: '保存' }[props.act]))
 
   // 本地日期（toISOString 是 UTC，北京时间凌晨会变成前一天）
   const today = () => nowStr().slice(0, 10)
@@ -127,7 +128,7 @@
     try {
       if (props.act === 'handover') {
         qf.handover(props.o, props.shNo, { ...f, remark: remark.value })
-        ElMessage.success(f.mode === 'express' ? '已交接快递，订单已发货，客户会收到消息' : '已登记交货代，拿到提单号后再补填')
+        ElMessage.success(f.mode === 'express' ? '已登记快递，订单已发货，客户会收到消息' : '已登记交货代，拿到提单号后再补填')
       } else if (props.act === 'send') {
         if (lg.eta && lg.etd && lg.eta < lg.etd) return ElMessage.error('预计到港不能早于开船')
         const first = !sh.value.logistics

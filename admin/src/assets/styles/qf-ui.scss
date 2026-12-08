@@ -1,0 +1,496 @@
+// 商家后台 UI 规范 V3 公共组件样式（后台UI规范-v3.md 第 5 节）
+// 只作用于 qf 业务页面（根节点加 qf-page）和它们的弹窗/抽屉（加 qf-dialog），不影响框架自带页面
+// 取值全部来自 qf-tokens.scss，这里不写色值
+.qf-page,
+.qf-dialog {
+  // 旧变量名保留为别名，页面逐页迁移到 --qf-* 后再删
+  --ui-primary: var(--qf-primary);
+  --ui-primary-hover: var(--qf-primary-hover);
+  --ui-primary-active: var(--qf-primary-strong);
+  --ui-bg-nested: var(--qf-bg-th);
+  --ui-th: var(--qf-bg-th);
+  --ui-th-sub: var(--qf-bg-th);
+  --ui-border: var(--qf-border);
+  --ui-divider: var(--qf-divider);
+  --ui-text: var(--qf-text-1);
+  --ui-secondary: var(--qf-text-2);
+  --ui-tertiary: var(--qf-text-3);
+  --ui-disabled: var(--qf-text-4);
+  --ui-success: var(--qf-success);
+  --ui-warning: var(--qf-warning);
+  --ui-danger: var(--qf-danger);
+  --ui-bg-page: var(--qf-bg-page);
+
+  // Element Plus 变量接到 token
+  --el-color-primary: var(--qf-primary);
+  --el-color-primary-light-3: var(--qf-primary-hover);
+  --el-color-primary-light-5: var(--qf-primary-border);
+  --el-color-primary-light-7: var(--qf-primary-border);
+  --el-color-primary-light-8: var(--qf-primary-bg);
+  --el-color-primary-light-9: var(--qf-primary-bg);
+  --el-color-primary-dark-2: var(--qf-primary-strong);
+  --el-color-success: var(--qf-success);
+  --el-color-success-light-9: var(--qf-success-bg);
+  --el-color-warning: var(--qf-warning);
+  --el-color-warning-light-9: var(--qf-warning-bg);
+  --el-color-warning-dark-2: var(--qf-warning);
+  --el-color-danger: var(--qf-danger);
+  --el-color-danger-light-9: var(--qf-danger-bg);
+  --el-color-info: var(--qf-text-3);
+  --el-color-info-light-9: var(--qf-bg-th);
+  --el-fill-color-light: var(--qf-bg-th);
+  --el-fill-color-lighter: var(--qf-bg-th);
+  --el-fill-color-blank: var(--qf-bg-card);
+  --el-text-color-primary: var(--qf-text-1);
+  --el-text-color-regular: var(--qf-text-2);
+  --el-text-color-secondary: var(--qf-text-3);
+  --el-text-color-placeholder: var(--qf-text-4);
+  --el-border-color: var(--qf-border);
+  --el-border-color-light: var(--qf-divider);
+  --el-border-color-lighter: var(--qf-divider);
+  --el-card-border-color: transparent;
+  --el-table-border-color: var(--qf-divider);
+  --el-table-header-bg-color: var(--qf-bg-th);
+  --el-table-header-text-color: var(--qf-text-1);
+  --el-table-row-hover-bg-color: var(--qf-bg-hover);
+  --el-table-text-color: var(--qf-text-1);
+
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  font-size: var(--qf-fs-md);
+  color: var(--qf-text-1);
+  // 卡片：白底、圆角 12、无描边、无阴影、内边距 24（只靠和页面底色的色差分层）
+  .el-card {
+    border: 0;
+    border-radius: var(--qf-r-card);
+    box-shadow: none;
+  }
+
+  .el-card__header {
+    padding: var(--qf-sp-5) var(--qf-sp-5) 0;
+    font-size: var(--qf-fs-lg);
+    font-weight: 600;
+    color: var(--qf-text-1);
+    border-bottom: 0;
+  }
+
+  .el-card__body {
+    padding: var(--qf-sp-5);
+  }
+
+  // 状态页签：16px，间距 32，选中加粗 + 24×3 短下划线，底部不画整条分隔线
+  .el-tabs__header {
+    margin-bottom: var(--qf-sp-4);
+  }
+
+  .el-tabs__nav-wrap::after {
+    display: none;
+  }
+
+  .el-tabs__item {
+    height: 40px;
+    padding: 0 var(--qf-sp-6) 0 0 !important;
+    font-size: var(--qf-fs-lg);
+    color: var(--qf-text-2);
+  }
+
+  .el-tabs__item.is-active {
+    font-weight: 600;
+    color: var(--qf-text-1);
+  }
+
+  .el-tabs__item:hover {
+    color: var(--qf-text-1);
+  }
+
+  // Element 的下划线按文字宽度算，这里用 transform 缩成固定短条
+  .el-tabs__active-bar {
+    height: 3px;
+    background: transparent;
+
+    &::after {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 24px;
+      height: 3px;
+      margin-left: -12px;
+      content: '';
+      background: var(--qf-primary-strong);
+      border-radius: 2px;
+    }
+  }
+
+  // 表单与输入框：高 32、圆角 6，悬停浅蓝边，聚焦蓝边不发光
+  .el-form--inline .el-form-item {
+    margin-right: var(--qf-sp-4);
+    margin-bottom: var(--qf-sp-4);
+  }
+
+  .el-form-item__label {
+    font-size: var(--qf-fs-md);
+    color: var(--qf-text-2);
+  }
+
+  .el-input__wrapper,
+  .el-select__wrapper,
+  .el-textarea__inner {
+    min-height: var(--qf-h-ctrl);
+    font-size: var(--qf-fs-md);
+    border-radius: var(--qf-r-ctrl);
+    box-shadow: 0 0 0 1px var(--qf-border) inset;
+  }
+
+  .el-textarea__inner {
+    min-height: 64px;
+  }
+
+  .el-input__wrapper:hover,
+  .el-select__wrapper:hover,
+  .el-textarea__inner:hover {
+    box-shadow: 0 0 0 1px var(--qf-primary-border) inset;
+  }
+
+  .el-input__wrapper.is-focus,
+  .el-select__wrapper.is-focused,
+  .el-textarea__inner:focus {
+    box-shadow: 0 0 0 1px var(--qf-primary) inset;
+  }
+
+  .el-input.is-disabled .el-input__wrapper,
+  .el-select__wrapper.is-disabled {
+    background: var(--qf-bg-disabled);
+  }
+  // 按钮：高 32、圆角 6、左右 16、14px
+  .el-button {
+    --el-button-text-color: var(--qf-text-1);
+    --el-button-border-color: var(--qf-border);
+    --el-button-hover-text-color: var(--qf-primary);
+    --el-button-hover-border-color: var(--qf-primary);
+    --el-button-hover-bg-color: var(--qf-bg-card);
+    --el-button-disabled-text-color: var(--qf-text-4);
+    --el-button-disabled-bg-color: var(--qf-bg-disabled);
+    --el-button-disabled-border-color: var(--qf-border);
+
+    min-height: var(--qf-h-ctrl);
+    padding: 0 var(--qf-sp-4);
+    font-size: var(--qf-fs-md);
+    font-weight: 400;
+    border-radius: var(--qf-r-ctrl);
+  }
+
+  .el-button + .el-button {
+    margin-left: var(--qf-sp-3);
+  }
+
+  // 主按钮：每屏只放一个
+  .el-button--primary:not(.is-plain, .is-link, .is-text) {
+    --el-button-text-color: #fff;
+    --el-button-bg-color: var(--qf-primary);
+    --el-button-border-color: var(--qf-primary);
+    --el-button-hover-text-color: #fff;
+    --el-button-hover-bg-color: var(--qf-primary-hover);
+    --el-button-hover-border-color: var(--qf-primary-hover);
+    --el-button-active-bg-color: var(--qf-primary-strong);
+    --el-button-active-border-color: var(--qf-primary-strong);
+  }
+
+  // 蓝描边：查询、卡片里的动作
+  .el-button--primary.is-plain {
+    --el-button-text-color: var(--qf-primary);
+    --el-button-bg-color: var(--qf-bg-card);
+    --el-button-border-color: var(--qf-primary-border);
+    --el-button-hover-text-color: var(--qf-primary);
+    --el-button-hover-bg-color: var(--qf-primary-bg);
+    --el-button-hover-border-color: var(--qf-primary);
+  }
+
+  // 危险：白底灰边红字
+  .el-button--danger.is-plain {
+    --el-button-text-color: var(--qf-danger);
+    --el-button-bg-color: var(--qf-bg-card);
+    --el-button-border-color: var(--qf-border);
+    --el-button-hover-text-color: var(--qf-danger);
+    --el-button-hover-bg-color: var(--qf-danger-bg);
+    --el-button-hover-border-color: var(--qf-danger);
+  }
+
+  // 文字链接：不占按钮高度，不带边距
+  .el-button.is-link,
+  .el-button.is-text {
+    min-height: 0;
+    padding: 0;
+    font-size: var(--qf-fs-sm);
+  }
+
+  .el-button.is-link + .el-button.is-link {
+    margin-left: var(--qf-sp-3);
+  }
+
+  .el-button--primary.is-link {
+    --el-button-text-color: var(--qf-primary);
+    --el-button-hover-link-text-color: var(--qf-primary-hover);
+  }
+
+  // 红字链接（规格「删除」等）：上面 .el-button 统一把字色设成正文色，这里改回红
+  .el-button--danger.is-link {
+    --el-button-text-color: var(--qf-danger);
+    --el-button-hover-link-text-color: var(--qf-danger);
+  }
+
+  // 表格：无外框、无竖线，表头 44 高浅灰底两端圆角，行分隔细线，数字等宽
+  .el-table {
+    font-size: var(--qf-fs-md);
+    font-variant-numeric: tabular-nums;
+    color: var(--qf-text-1);
+  }
+
+  .el-table th.el-table__cell {
+    height: var(--qf-h-th);
+    font-size: var(--qf-fs-sm);
+    font-weight: 500;
+    color: var(--qf-text-1);
+    background: var(--qf-bg-th);
+    border-bottom: 0 !important;
+  }
+
+  .el-table__header th:first-child {
+    border-radius: var(--qf-r-ctrl) 0 0 var(--qf-r-ctrl);
+  }
+
+  .el-table__header th:last-child {
+    border-radius: 0 var(--qf-r-ctrl) var(--qf-r-ctrl) 0;
+  }
+
+  .el-table td.el-table__cell {
+    padding: var(--qf-sp-3) 0;
+    border-bottom: 1px solid var(--qf-divider);
+  }
+
+  .el-table .cell {
+    padding: 0 var(--qf-sp-3);
+    line-height: 22px;
+  }
+
+  .el-table--border .el-table__cell {
+    border-right: 0;
+  }
+
+  .el-table--border .el-table__inner-wrapper::after,
+  .el-table--border::after,
+  .el-table--border::before,
+  .el-table__border-left-patch,
+  .el-table__inner-wrapper::before {
+    display: none;
+  }
+
+  .el-table--border {
+    border: 0;
+  }
+
+  // 标签：高 20、圆角 4、12px，浅底同色字、不描边
+  .el-tag {
+    height: 20px;
+    padding: 0 6px;
+    font-size: var(--qf-fs-xs);
+    font-weight: 400;
+    line-height: 20px;
+    border: 0;
+    border-radius: var(--qf-r-tag);
+  }
+
+  .el-tag--primary {
+    color: var(--qf-primary);
+    background: var(--qf-primary-bg);
+  }
+
+  .el-tag--warning {
+    color: var(--qf-warning);
+    background: var(--qf-warning-bg);
+  }
+
+  .el-tag--danger {
+    color: var(--qf-danger);
+    background: var(--qf-danger-bg);
+  }
+
+  .el-tag--success {
+    color: var(--qf-success);
+    background: var(--qf-success-bg);
+  }
+
+  .el-tag--info {
+    color: var(--qf-text-2);
+    background: var(--qf-bg-th);
+  }
+
+  // 描边标签（商品属性类）：白底浅蓝边蓝字
+  .el-tag.is-plain {
+    background: var(--qf-bg-card);
+    box-shadow: 0 0 0 1px var(--qf-primary-border) inset;
+  }
+
+  // 勾选框 16×16 圆角 4
+  .el-checkbox__inner {
+    width: 16px;
+    height: 16px;
+    border-color: var(--qf-border);
+    border-radius: var(--qf-r-tag);
+  }
+
+  .el-checkbox__inner::after {
+    top: 2px;
+    left: 5px;
+  }
+
+  // 分页：右对齐，选中蓝底白字，其余无边框
+  .el-pagination {
+    justify-content: flex-end;
+    margin-top: var(--qf-sp-4);
+    font-size: var(--qf-fs-sm);
+    color: var(--qf-text-2);
+  }
+
+  .el-pagination.is-background .el-pager li,
+  .el-pagination.is-background .btn-prev,
+  .el-pagination.is-background .btn-next {
+    color: var(--qf-text-2);
+    background: transparent;
+    border-radius: var(--qf-r-ctrl);
+  }
+
+  .el-pagination.is-background .el-pager li.is-active {
+    color: #fff;
+    background: var(--qf-primary);
+  }
+
+  // 提示区块（待处理、预警类）：淡蓝底 + 浅蓝边 + 圆角 8，页面里加 class="qf-tint"
+  .qf-tint {
+    padding: var(--qf-sp-4) 20px;
+    background: var(--qf-bg-tint);
+    border: 1px solid var(--qf-border-tint);
+    border-radius: var(--qf-r-block);
+  }
+
+  // 页面标题：20/600，下面隔 16 接页签（每个列表页卡片第一行）
+  .qf-title {
+    margin: 0 0 var(--qf-sp-4);
+    font-size: var(--qf-fs-xl);
+    font-weight: 600;
+    line-height: 28px;
+    color: var(--qf-text-1);
+  }
+
+  // 数字列
+  .numeric {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+}
+
+// 弹窗：圆角 12，标题 16/600，内边距 24，只有浮层带阴影
+.qf-dialog.el-dialog {
+  padding: var(--qf-sp-5);
+  border-radius: var(--qf-r-card);
+  box-shadow: var(--qf-shadow-dialog);
+}
+
+.qf-dialog .el-dialog__title,
+.qf-dialog .el-drawer__title {
+  font-size: var(--qf-fs-lg);
+  font-weight: 600;
+  color: var(--qf-text-1);
+}
+
+// 抽屉：白色标题栏 56 高 + 下边线。小抽屉内容直接放白底；
+// 大详情抽屉（qf-drawer）内容区用页面底色，分组放白卡，见各页面
+.qf-dialog.el-drawer,
+.qf-drawer.el-drawer {
+  box-shadow: var(--qf-shadow-drawer);
+}
+
+.qf-drawer.el-drawer .el-drawer__body {
+  background: var(--qf-bg-page);
+}
+
+.qf-dialog.el-drawer {
+  .el-drawer__header {
+    min-height: 56px;
+    padding: 0 var(--qf-sp-5);
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--qf-divider);
+  }
+
+  .el-drawer__footer {
+    padding: var(--qf-sp-3) var(--qf-sp-5);
+    background: var(--qf-bg-card);
+    border-top: 1px solid var(--qf-divider);
+  }
+}
+
+// 二次确认弹窗（ElMessageBox customClass: 'qf-confirm'）：上下架等操作用
+// 宽 420、圆角 12、内边距 24；标题 16/600；正文 14 正文色，说明 13 次要灰；按钮右对齐，取消白底、确定蓝底
+// el-ui.scss 里 .el-message-box 的 padding 带 !important，这里同样要 !important 才能盖过
+.el-message-box.qf-confirm {
+  width: 420px;
+  max-width: calc(100vw - 24px);
+  padding: var(--qf-sp-5) !important;
+  border-radius: var(--qf-r-card);
+  box-shadow: var(--qf-shadow-dialog);
+
+  .el-message-box__header {
+    padding: 0 var(--qf-sp-6) 0 0;
+  }
+
+  .el-message-box__title {
+    font-size: var(--qf-fs-lg);
+    font-weight: 600 !important;
+    line-height: 24px;
+    color: var(--qf-text-1);
+  }
+
+  .el-message-box__content {
+    padding: var(--qf-sp-3) 0 0;
+    font-size: var(--qf-fs-md);
+    line-height: 22px;
+    color: var(--qf-text-1);
+  }
+
+  .el-message-box__message p {
+    margin: 0;
+  }
+
+  .el-message-box__message b {
+    font-weight: 600;
+  }
+
+  .qf-confirm-goods {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .qf-confirm-tip {
+    margin-top: var(--qf-sp-2) !important;
+    font-size: var(--qf-fs-sm);
+    line-height: 20px;
+    color: var(--qf-text-2);
+  }
+
+  .el-message-box__btns {
+    padding: var(--qf-sp-5) 0 0;
+  }
+
+  .el-button {
+    min-height: var(--qf-h-ctrl);
+    padding: 0 var(--qf-sp-4);
+    font-size: var(--qf-fs-md);
+    border-radius: var(--qf-r-ctrl);
+  }
+
+  .el-button--primary {
+    --el-button-bg-color: var(--qf-primary);
+    --el-button-border-color: var(--qf-primary);
+    --el-button-hover-bg-color: var(--qf-primary-hover);
+    --el-button-hover-border-color: var(--qf-primary-hover);
+  }
+}

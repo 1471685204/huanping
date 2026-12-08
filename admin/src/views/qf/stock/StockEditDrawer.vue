@@ -4,7 +4,7 @@
   每个规格一行可单独「增 / 减 + 数量」或直接填「改后库存」；保存时按变更类型记流水
 -->
 <template>
-  <ElDrawer :model-value="modelValue" title="编辑库存" size="980px" @update:model-value="(v) => emit('update:modelValue', v)">
+  <ElDrawer :model-value="modelValue" class="qf-dialog" title="编辑库存" size="980px" @update:model-value="(v) => emit('update:modelValue', v)">
     <template v-if="p">
       <!-- 商品头：图、名称、商品 ID、货号、实际 / 锁定合计 -->
       <div class="head">
@@ -214,9 +214,9 @@
   .mr { margin-right: 12px; }
   .sep { margin: 0 8px; color: var(--el-border-color); }
   .lbl { font-size: 13px; color: var(--el-text-color-regular); flex: none; }
-  .head { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 6px; background: var(--el-fill-color-lighter); margin-bottom: 16px; }
+  .head { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 4px; background: var(--el-fill-color-lighter); margin-bottom: 16px; }
   .h-img { width: 56px; height: 56px; border-radius: 4px; flex: none; }
-  .h-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .h-name { font-size: var(--qf-fs-lg); font-weight: 600; margin-bottom: 4px; }
   .type-bar, .batch { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
   .sku { display: flex; align-items: center; gap: 8px; }
   .s-img { width: 36px; height: 36px; border-radius: 4px; flex: none; }

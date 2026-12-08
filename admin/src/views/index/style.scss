@@ -4,7 +4,8 @@
   display: flex;
   width: 100%;
   min-height: 100vh;
-  background: var(--art-bg-color);
+  // UI 规范 V3：顶部一层淡蓝渐变过渡到页面底色，侧栏和顶栏都透明，渐变横贯整个顶部
+  background: var(--qf-bg-top) var(--art-bg-color);
 
   .app-sidebar {
     flex-shrink: 0;
@@ -58,7 +59,7 @@
         display: flex;
         flex-direction: column;
         box-sizing: border-box;
-        padding: 0 20px 0;
+        padding: 0 16px 0 0; // UI 规范 V3：卡片紧贴侧栏，右侧留 16
 
         // 子页面默认 style
         .page-content {
@@ -67,13 +68,13 @@
           padding: 20px;
           overflow: hidden;
           background: var(--art-main-bg-color);
-          border-radius: calc(var(--custom-radius) / 2 + 2px) !important;
+          border-radius: var(--qf-r-card) !important;
         }
 
         .art-page-view {
           flex: 1;
           box-sizing: border-box;
-          padding-bottom: 20px;
+          padding-bottom: 16px;
         }
       }
     }

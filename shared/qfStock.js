@@ -21,6 +21,19 @@ export const availOf = (p, skuId) => {
   return t ? t.stock - (t.locked || 0) : 0
 }
 
+/**
+ * 规格库存状态（12-07 统一：顶部「库存不足」按钮、库存管理列表、统计卡片都用这一个）
+ * out 无货：可用 ≤ 0；low 库存预警：设了预警值且可用低于预警值；ok 正常
+ * 「库存不足」= out + low
+ * @param {{ stock: number, locked?: number, warn?: number }} k 规格
+ * @returns {'out'|'low'|'ok'}
+ */
+export const stockState = (k) => {
+  const avail = (k?.stock || 0) - (k?.locked || 0)
+  if (avail <= 0) return 'out'
+  return k.warn > 0 && avail < k.warn ? 'low' : 'ok'
+}
+
 /** 锁定 / 释放（qty 为负数即释放）：下单、改单、取消、驳回 */
 export const lockStock = (p, skuId, qty) => {
   const s = skuOf(p, skuId)

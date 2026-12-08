@@ -42,6 +42,8 @@
       </div>
 
       <div class="right">
+        <!-- 奇峰演示角色条（12-06 用户要求）：从各业务页顶部移到这里，只在奇峰业务页显示 -->
+        <RoleBar v-if="isQfPage" class="qf-role-in-header" />
         <!-- 框架一模式：显示工具栏 -->
         <template v-if="!isFrameworkTwo">
           <!-- 搜索 -->
@@ -187,6 +189,7 @@
   import { themeAnimation } from '@/utils/theme/animation'
   import { useCommon } from '@/composables/useCommon'
   import { useHeaderBar } from '@/composables/useHeaderBar'
+  import RoleBar from '@/views/qf/RoleBar.vue'
 
   defineOptions({ name: 'ArtHeaderBar' })
 
@@ -196,6 +199,9 @@
   const router = useRouter()
   const { locale, t } = useI18n()
   const { width } = useWindowSize()
+  // 奇峰业务页的一级路径（和 router/modules/qf.ts 一致）
+  const QF_PREFIX = ['/product', '/audit', '/customer', '/order', '/stock', '/finance']
+  const isQfPage = computed(() => QF_PREFIX.some((p) => router.currentRoute.value.path.startsWith(p)))
 
   const settingStore = useSettingStore()
   const userStore = useUserStore()

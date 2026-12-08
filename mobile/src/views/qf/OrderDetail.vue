@@ -1,19 +1,47 @@
 <!-- 页面：订单详情（客户查看本批次订单的商品、定制要求、状态记录） -->
 <template>
   <div v-if="o" class="page">
-    <van-nav-bar title="订单详情" left-arrow fixed placeholder @click-left="router.replace('/orders')" />
+    <van-nav-bar title="订单详情" left-arrow fixed placeholder :border="false" @click-left="router.replace('/orders')" />
+    <!-- 订单进度放最上面（12-08 用户定：下单后最关心到哪了）：默认只显示当前环节，点「查看全部」展开完整进度 -->
+    <!-- 后台操作记录（含库存、改单等内部信息）不给客户看，只显示环节和后台写给客户的说明 -->
+    <!-- 顶部状态区（12-08 用户嫌太灰）：品牌色底，白字大号显示当前环节；取消 / 驳回用红色底 -->
+    <header v-if="current" class="hero" :class="{ stop: current.state === 'stop' }">
+      <div class="hero-st">{{ current.name }}</div>
+      <div v-if="current.note" class="hero-note">{{ current.note }}</div>
+      <div v-if="current.time" class="hero-time">{{ current.time }}</div>
+    </header>
+    <section class="progress">
+      <!-- 标题行固定在卡片顶部，展开后进度列在下面（v4：卡片标题在上） -->
+      <button type="button" class="more" :class="{ open: showAll }" @click="showAll = !showAll">
+        <span class="more-t">订单进度</span>
+        <span class="more-s">{{ showAll ? '收起' : `查看全部 ${flow.length} 个环节` }} <van-icon :name="showAll ? 'arrow-up' : 'arrow-down'" /></span>
+      </button>
+      <div v-if="showAll" class="flow">
+        <div v-for="(s, k) in flow" :key="k" class="node" :class="s.state">
+          <div class="rail">
+            <span class="dot" />
+            <span v-if="k < flow.length - 1" class="line" :class="{ on: flow[k + 1].state !== 'todo' }" />
+          </div>
+          <div class="body">
+            <div class="row"><span class="n-name">{{ s.name }}</span><span class="n-time">{{ s.time }}</span></div>
+            <div v-if="s.note" class="n-note" :class="{ hint: s.hint }">{{ s.note }}</div>
+          </div>
+        </div>
+      </div>
+    </section>
     <!-- 收货地址：不要「收货信息」标题，前面加定位图标（和确认订单页一样） -->
     <van-cell-group inset class="addr-card">
       <van-cell>
         <template #title>
-          <div class="a1"><van-icon name="location-o" size="16" color="#1171F8" class="ai" />{{ o.addr.name }} {{ o.addr.phone }}</div>
+          <div class="a1"><van-icon name="location-o" class="ai" />{{ o.addr.name }} {{ o.addr.phone }}</div>
           <div class="a2">{{ o.addr.country }} {{ o.addr.detail }}</div>
         </template>
       </van-cell>
     </van-cell-group>
     <!-- 商品明细：和确认订单页一样按产品分组。一张卡片：标题 + 产品小计；下面每个规格一行（规格图、规格名、× 数量）；
          定制要求按产品合并，各规格要求一样只写一次，不一样就在前面标规格名 -->
-    <van-cell-group inset :title="`商品明细（${groups.length} 种）`">
+    <!-- 标题带下单总件数（12-08 用户要求）：种 = 产品数，个 = 各规格下单数量之和 -->
+    <van-cell-group inset :title="`商品明细（${groups.length} 种 ${totalQty} 个）`">
       <div v-for="g in groups" :key="g.pid" class="grp">
         <div class="g-head">
           <div class="g-name">{{ g.name }}</div>
@@ -41,7 +69,7 @@
     <van-cell-group v-if="o.shipments?.length" inset :title="o.shipments.length > 1 ? `出库与发货（分 ${o.shipments.length} 次）` : '出库与发货'">
       <div v-for="sh in o.shipments" :key="sh.no" class="price sh">
         <!-- 物流阶段（12-05）：待交接 / 已交货代待开船 / 已发货 / 已到港·已签收等，和后台同一套（shared/qfLogistics.js） -->
-        <div class="p-row"><span>出库单 {{ sh.no }}<template v-if="sh.mode"> · {{ MODES[sh.mode] }}</template></span><span :class="sh.logistics ? 'ok' : 'wait'">{{ stageOf(sh).key === 'wait' ? '已出库，待交接' : stageOf(sh).text }}</span></div>
+        <div class="p-row"><span>出库单 {{ sh.no }}<template v-if="sh.mode"> · {{ MODES[sh.mode] }}</template></span><span :class="sh.logistics ? 'ok' : 'wait'">{{ stageOf(sh).key === 'wait' ? '已出库，待发货' : stageOf(sh).text }}</span></div>
         <div class="sh-items">
           <div v-for="x in sh.items" :key="x.id" class="sh-item"><span>{{ lineText(x.id) }}</span><span>× {{ x.qty }}</span></div>
         </div>
@@ -76,24 +104,11 @@
         </div>
       </div>
     </van-cell-group>
-    <!-- 订单记录：订单编号、下单时间，下面是订单进度（走过的环节蓝色，没到的灰色），再下面是操作记录 -->
-    <van-cell-group inset title="订单记录">
+    <!-- 订单信息：订单进度挪到页面顶部后（12-08），编号和下单时间留在最下面 -->
+    <van-cell-group inset title="订单信息">
       <div class="price">
         <div class="p-row"><span>订单编号</span><span>{{ o.no }}</span></div>
         <div class="p-row"><span>下单时间</span><span>{{ o.time }}</span></div>
-      </div>
-      <!-- 后台操作记录（含库存、改单等内部信息）不给客户看，只显示环节和后台写给客户的说明 -->
-      <div class="flow">
-        <div v-for="(s, k) in flow" :key="k" class="node" :class="s.state">
-          <div class="rail">
-            <span class="dot" />
-            <span v-if="k < flow.length - 1" class="line" :class="{ on: flow[k + 1].state !== 'todo' }" />
-          </div>
-          <div class="body">
-            <div class="row"><span class="n-name">{{ s.name }}</span><span class="n-time">{{ s.time }}</span></div>
-            <div v-if="s.note" class="n-note" :class="{ hint: s.hint }">{{ s.note }}</div>
-          </div>
-        </div>
       </div>
     </van-cell-group>
     <!-- 待确认时客户可以自己取消（2026-12-05 用户定）；确认后按钮不显示，在订单记录里提示联系业务员 -->
@@ -104,7 +119,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { showImagePreview, showToast, showConfirmDialog } from 'vant'
 import { useDemoStore } from '@/stores/demoStore'
@@ -151,7 +166,7 @@ const flow = computed(() => {
         : { name: '待出库', time: '', note: '订单已确认，仓库正在按要求备货', state: 'cur', hint: true }
       : { name: '已出库', time: out?.time || '', note: out?.note || '', state: at > 2 ? 'done' : 'todo' },
     at === 3
-      ? { name: '待发货', time: '', note: '货物已出仓，正在交接货代，发货后可查看提单号', state: 'cur', hint: true }
+      ? { name: '待发货', time: '', note: '货物已出仓，正在安排发货，发货后可查看单号', state: 'cur', hint: true }
       : { name: '已发货', time: sent?.time || '', note: sent?.note || '', state: at > 3 ? 'done' : 'todo' }
   ]
   if (st === 'cancelled' || st === 'rejected') {
@@ -160,6 +175,14 @@ const flow = computed(() => {
     return [...steps.filter((s) => s.state === 'done'), { name: STATUS_TEXT[st], time: end?.time || '', note: end?.note ? `原因：${end.note}` : '', state: 'stop' }]
   }
   return steps
+})
+// 本单下单总件数（按下单数量，不是已出库数量）
+const totalQty = computed(() => (o.value?.items || []).reduce((a, i) => a + (i.qty || 0), 0))
+// 收起时只显示当前环节：进行中 / 已终止的那一步；都走完了就是最后一步
+const showAll = ref(false)
+const current = computed(() => {
+  const f = flow.value
+  return f.find((s) => s.state === 'cur' || s.state === 'stop') || [...f].reverse().find((s) => s.state === 'done') || f[0]
 })
 // 出库单里的一行：商品名 + 规格名
 const lineText = (id) => {
@@ -210,73 +233,96 @@ const groups = computed(() => {
 </script>
 
 <style scoped>
-.page { min-height: 100vh; background: var(--bg-page); padding-bottom: 30px; }
-/* 订单进度：竖排。左边圆点 + 竖线，右边「环节名 …… 时间」，说明在下一行；没到的环节灰色 */
-.flow { padding: 12px 16px 4px; }
+/* 12-08 v4（APP-UI规范-v4.md）：字号 20 / 15 / 13，圆角 12 / 8 / 4，卡片无投影；卡片内分隔 0.5px 淡线 */
+.page { min-height: 100vh; background: var(--bg-page); padding-bottom: 24px; }
+/* 顶部状态区：淡蓝渐变到页面底色（用户不要深色大色块），当前环节主色 20 粗；下边多留 28 给进度卡片压上来 */
+.hero { padding: 16px 16px 40px; background: linear-gradient(180deg, var(--primary-light) 0%, var(--bg-page) 100%); }
+.hero.stop { background: linear-gradient(180deg, var(--danger-light) 0%, var(--bg-page) 100%); }
+.hero-st { font-size: 20px; line-height: 28px; font-weight: 600; color: var(--primary-color); }
+.hero.stop .hero-st { color: var(--danger-color); }
+.hero-note { margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--text-secondary); }
+.hero-time { margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+/* 进度卡片：压在状态区底部（上移 28），和下面各 inset 卡片同宽同圆角，不加投影 */
+.progress { position: relative; margin: -28px 12px 0; border-radius: var(--radius-card); background: var(--bg-card); overflow: hidden; }
+.flow { padding: 4px 16px; }
+.more {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  height: 52px; padding: 0 16px; border: 0; background: none; cursor: pointer;
+}
+.more.open { height: 48px; }
+.more.open + .flow { padding-bottom: 4px; }
+.more-t { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.more-s { display: flex; align-items: center; gap: 2px; font-size: 13px; color: var(--text-secondary); }
+.more-s .van-icon { font-size: 12px; color: var(--text-placeholder); }
 .node { display: flex; gap: 12px; }
 .rail { width: 14px; flex: none; display: flex; flex-direction: column; align-items: center; }
-.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--text-placeholder); flex: none; margin-top: 4px; box-sizing: border-box; }
-.line { flex: 1; width: 2px; background: var(--border-color); margin: 4px 0; min-height: 14px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--text-disabled); flex: none; margin-top: 6px; box-sizing: border-box; }
+.line { flex: 1; width: 2px; background: var(--line-color); margin: 4px 0; min-height: 14px; border-radius: 1px; }
 .line.on { background: var(--primary-color); }
 .body { flex: 1; min-width: 0; padding-bottom: 16px; }
 .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.n-name { font-size: 14px; line-height: 20px; color: var(--text-placeholder); }
-.n-time { font-size: 12px; color: var(--text-tertiary); flex: none; }
-.n-note { font-size: 12px; line-height: 18px; color: var(--text-secondary); margin-top: 4px; white-space: pre-wrap; word-break: break-all; }
+.n-name { font-size: 15px; line-height: 22px; color: var(--text-placeholder); }
+.n-time { font-size: 13px; color: var(--text-secondary); flex: none; font-variant-numeric: tabular-nums; }
+.n-note { font-size: 13px; line-height: 18px; color: var(--text-secondary); margin-top: 4px; white-space: pre-wrap; word-break: break-all; }
 .n-note.hint { color: var(--primary-color); }
 .done .dot { background: var(--primary-color); }
 .done .n-name { color: var(--text-primary); }
-.cur .dot { width: 14px; height: 14px; margin-top: 4px; background: #fff; border: 3px solid var(--primary-color); }
+.cur .dot { width: 14px; height: 14px; margin-top: 4px; background: var(--bg-card); border: 3px solid var(--primary-color); }
 .cur .n-name { color: var(--primary-color); font-weight: 600; }
 .stop .dot { background: var(--danger-color); }
 .stop .n-name { color: var(--danger-color); font-weight: 600; }
 .stop .n-note { color: var(--danger-color); }
-/* 收货地址：没有分组标题，和导航栏之间留出间距 */
+/* 收货地址：没有分组标题；定位图标是线框黑色（v4：线框图标不用主色） */
 .addr-card { margin-top: 12px; }
-.ai { margin-right: 4px; vertical-align: -2px; }
-.a1 { font-weight: 600; font-size: 14px; line-height: 20px; color: var(--text-primary); }
-.a2 { font-size: 12px; line-height: 18px; color: var(--text-secondary); margin-top: 2px; }
-/* 出库与发货：每张出库单一块，块之间细线 */
-.sh { border-bottom: 1px solid var(--line-color); }
-.sh:last-child { border-bottom: none; }
+.addr-card :deep(.van-cell) { padding-top: 16px; padding-bottom: 16px; }
+.a1 { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; line-height: 22px; color: var(--text-primary); }
+.ai { flex: none; font-size: 20px; color: var(--text-primary); }
+.a2 { padding-left: 28px; margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--text-secondary); }
+/* 出库与发货：每张出库单一块，块之间 0.5px 淡线 */
+.sh + .sh { box-shadow: inset 0 0.5px 0 var(--line-color); }
 .p-row span.ok { color: var(--success-color); }
 .p-row span.wait { color: var(--warning-color); }
-.sh-items { background: var(--bg-fill); border-radius: 4px; padding: 4px 8px; margin: 4px 0; }
-.sh-item { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 18px; padding: 2px 0; color: var(--text-secondary); }
-.sku-out { font-size: 12px; color: var(--primary-color); text-align: right; }
-.cancel { margin: 16px; }
+.sh-items { background: var(--bg-fill); border-radius: var(--radius-md); padding: 8px 12px; margin: 4px 0 8px; }
+.sh-item { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; line-height: 18px; padding: 2px 0; color: var(--text-secondary); }
+/* 数量不换行（之前「× 200」会被挤成两行） */
+.sh-item span:last-child { flex: none; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.sku-out { font-size: 13px; color: var(--primary-color); text-align: right; }
+.cancel { margin: 24px 12px 0; }
+/* 取消订单：白底黑字次按钮（页面底是灰，用白底和卡片一致） */
+.cancel :deep(.van-button) { background: var(--bg-card); border-color: var(--bg-card); }
 /* 物流轨迹：左边圆点，最新一条绿色 */
 .trk { padding: 8px 0 4px; }
 .trk-r { display: flex; gap: 8px; padding-bottom: 8px; }
-.trk-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-color); flex: none; margin-top: 6px; }
+.trk-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-disabled); flex: none; margin-top: 5px; }
 .trk-r.on .trk-dot { background: var(--success-color); }
 .trk-b { flex: 1; min-width: 0; }
-.trk-h { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 18px; color: var(--text-tertiary); }
+.trk-h { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 18px; color: var(--text-secondary); }
 .trk-r.on .trk-n { color: var(--success-color); font-weight: 600; }
-.trk-n { color: var(--text-secondary); }
-.trk-x { font-size: 12px; line-height: 18px; color: var(--text-secondary); word-break: break-all; }
+.trk-n { color: var(--text-primary); }
+.trk-x { font-size: 13px; line-height: 18px; color: var(--text-secondary); word-break: break-all; }
 /* 发货信息 */
 .copy { color: var(--primary-color) !important; }
-.lg-note { font-size: 12px; line-height: 18px; color: var(--text-secondary); background: var(--bg-fill); border-radius: 4px; padding: 8px 8px; margin: 4px 0; }
-.lg-imgs { padding: 8px 0 2px; }
-.lg-t { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
-.lg-imgs img { width: 64px; height: 64px; border-radius: 4px; object-fit: cover; margin-right: 8px; }
-/* 价格明细：行距收紧 */
-.price { padding: 8px 16px; }
-.p-row { display: flex; justify-content: space-between; font-size: 14px; line-height: 20px; padding: 4px 0; color: var(--text-secondary); }
-.p-row span:last-child { color: var(--text-primary); }
-.p-total { border-top: 1px solid var(--line-color); margin-top: 4px; padding-top: 8px; color: var(--text-primary); }
-/* 商品明细：一个产品一块，块之间细线分隔 */
-.grp { padding: 12px 16px; border-bottom: 1px solid var(--line-color); }
-.grp:last-child { border-bottom: none; }
-.g-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-.g-name { flex: 1; min-width: 0; font-size: 14px; line-height: 20px; color: var(--text-primary); font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.g-amt { font-size: 14px; color: var(--text-primary); font-weight: 600; flex: none; }
-.sku-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-.img { width: 44px; height: 44px; border-radius: 4px; flex: none; }
-.sku-name { flex: 1; min-width: 0; font-size: 14px; color: var(--text-primary); }
-.sku-qty { font-size: 14px; color: var(--text-tertiary); flex: none; }
-/* 定制要求：浅黄底，和确认订单页一致 */
-.req { font-size: 12px; color: var(--warning-color); background: var(--warning-light); border-radius: 4px; padding: 8px 8px; margin-top: 8px; line-height: 18px; }
-.red { color: var(--danger-color); }
+.lg-note { font-size: 13px; line-height: 18px; color: var(--text-secondary); background: var(--bg-fill); border-radius: var(--radius-md); padding: 8px 12px; margin: 4px 0; }
+.lg-imgs { padding: 8px 0 4px; }
+.lg-t { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+.lg-imgs img { width: 64px; height: 64px; border-radius: var(--radius-sm); object-fit: cover; margin-right: 8px; }
+/* 价格明细 / 订单信息 / 出库单：左标签 15 灰、右值 15 黑，行高 22 + 上下 6 = 34 */
+.price { padding: 10px 16px; }
+.p-row { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; line-height: 22px; padding: 6px 0; color: var(--text-secondary); }
+.p-row span:last-child { color: var(--text-primary); text-align: right; font-variant-numeric: tabular-nums; }
+.p-total { box-shadow: inset 0 0.5px 0 var(--line-color); margin-top: 6px; padding-top: 12px; color: var(--text-primary); font-weight: 600; }
+/* 商品明细：一个产品一块，块之间 0.5px 淡线（从内容左边开始，不通栏） */
+.grp { position: relative; padding: 16px; }
+.grp + .grp::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; border-top: 0.5px solid var(--line-color); }
+.g-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.g-name { flex: 1; min-width: 0; font-size: 15px; line-height: 22px; color: var(--text-primary); font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.g-amt { font-size: 15px; line-height: 22px; color: var(--text-primary); font-weight: 600; flex: none; font-variant-numeric: tabular-nums; }
+.sku-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.img { width: 56px; height: 56px; border-radius: var(--radius-sm); background: var(--bg-fill); object-fit: cover; flex: none; }
+.sku-name { flex: 1; min-width: 0; font-size: 13px; line-height: 18px; color: var(--text-secondary); }
+.sku-qty { font-size: 13px; color: var(--text-primary); flex: none; font-variant-numeric: tabular-nums; }
+/* 定制要求：v4 卡片里最多一个有色块，改成浅灰块 + 「定制」小字标题（和确认订单页一起改） */
+.req { margin-top: 12px; padding: 8px 12px; border-radius: var(--radius-md); background: var(--bg-fill); font-size: 13px; line-height: 18px; color: var(--text-secondary); }
+.req::before { content: '定制要求'; margin-right: 8px; color: var(--text-primary); font-weight: 600; }
+.red { color: var(--price-color); font-size: 15px; font-weight: 600; }
 </style>

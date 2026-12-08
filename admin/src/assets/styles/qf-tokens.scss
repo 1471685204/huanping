@@ -1,0 +1,73 @@
+// 后台 UI 规范 V3（后台UI规范-v3.md 第 9 节）—— 后台视觉的唯一取值来源
+// 数值取自抖店商品管理设计稿；页面里不要再写色值、字号、圆角，一律引用这里的变量
+:root {
+  // 背景：页面底色 → 白卡 → 淡蓝提示区块，三层靠色差分层
+  --qf-bg-page: #f7f9fc;
+  --qf-bg-top: linear-gradient(180deg, #eef4fc 0, #f7f9fc 120px);
+  --qf-bg-card: #fff;
+  --qf-bg-tint: #f0f6ff;
+  --qf-border-tint: #dae9ff;
+  --qf-bg-th: #f8f9fb;
+  --qf-bg-hover: #f7faff;
+  --qf-bg-menu-hover: #eef2f8;
+  --qf-bg-menu-active: linear-gradient(90deg, #d9e7ff, #eef4fd);
+  --qf-bg-disabled: #f7f8fa;
+
+  // 文字四级灰（带一点暖的深灰，不用纯黑）
+  --qf-text-1: #252931;
+  --qf-text-2: #565960;
+  --qf-text-3: #898b8f;
+  --qf-text-4: #bdbfc3;
+
+  // 主色：全页只有这一个蓝
+  --qf-primary: #1966ff;
+  --qf-primary-strong: #05f;
+  --qf-primary-hover: #4785ff;
+  --qf-primary-bg: #ebf3ff;
+  --qf-primary-border: #b8d0ff;
+  --qf-vip: #0e42d2;
+
+  // 状态：只用于小标签和少量文字
+  --qf-warning: #ff5c00;
+  --qf-warning-bg: #fff2eb;
+  --qf-danger: #ff4050;
+  --qf-danger-bg: #fff0f1;
+  --qf-success: #00b42a;
+  --qf-success-bg: #e8ffea;
+  --qf-dot-gray: #bfbfbf;
+
+  // 线
+  --qf-border: #dddee2;
+  --qf-divider: #eeeff1;
+
+  // 圆角
+  --qf-r-card: 12px;
+  --qf-r-block: 8px;
+  --qf-r-ctrl: 6px;
+  --qf-r-tag: 4px;
+
+  // 字号（只允许这五档）
+  --qf-fs-xs: 12px;
+  --qf-fs-sm: 13px;
+  --qf-fs-md: 14px;
+  --qf-fs-lg: 16px;
+  --qf-fs-xl: 20px;
+
+  // 间距
+  --qf-sp-1: 4px;
+  --qf-sp-2: 8px;
+  --qf-sp-3: 12px;
+  --qf-sp-4: 16px;
+  --qf-sp-5: 24px;
+  --qf-sp-6: 32px;
+
+  // 尺寸
+  --qf-h-ctrl: 32px;
+  --qf-h-th: 44px;
+  --qf-h-header: 64px;
+
+  // 浮层阴影（页面元素不用阴影）
+  --qf-shadow-pop: 0 4px 16px rgb(0 0 0 / 8%);
+  --qf-shadow-dialog: 0 8px 32px rgb(0 0 0 / 12%);
+  --qf-shadow-drawer: -8px 0 24px rgb(0 0 0 / 8%);
+}

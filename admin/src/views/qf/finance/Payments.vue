@@ -3,27 +3,31 @@
   显示金额、抵了哪几张账单、还剩多少预收；可改核销、作废（登记错了）
 -->
 <template>
-  <div>
-    <ElForm inline>
-      <ElFormItem label="客户">
-        <ElSelect v-model="who" clearable filterable placeholder="全部客户" style="width: 220px">
-          <ElOption v-for="c in custs" :key="c.account" :label="c.company" :value="c.account" />
-        </ElSelect>
-      </ElFormItem>
-      <ElFormItem><ElCheckbox v-model="showVoid">显示已作废</ElCheckbox></ElFormItem>
-      <ElFormItem v-if="qf.can('finance')">
-        <ElButton type="primary" @click="emit('pay', { account: who })">登记收款</ElButton>
+  <div class="fin-pane">
+    <div class="f-bar fix">
+      <ElForm inline>
+        <ElFormItem label="客户">
+          <ElSelect v-model="who" clearable filterable placeholder="全部客户" style="width: 220px">
+            <ElOption v-for="c in custs" :key="c.account" :label="c.company" :value="c.account" />
+          </ElSelect>
+        </ElFormItem>
+        <ElFormItem><ElCheckbox v-model="showVoid">显示已作废</ElCheckbox></ElFormItem>
+      </ElForm>
+      <!-- 12-07：按钮挪到右边，和其他页签的「导出」在同一个位置 -->
+      <div v-if="qf.can('finance')" class="f-ops">
         <ElButton type="warning" plain @click="emit('pay', { account: who, kind: 'writeoff' })">销账</ElButton>
-      </ElFormItem>
-    </ElForm>
-    <ElTable :data="list" border empty-text="还没有收款记录" :row-class-name="({ row }) => (row.void ? 'row-void' : '')">
+        <ElButton type="primary" @click="emit('pay', { account: who })">登记收款</ElButton>
+      </div>
+    </div>
+    <div class="tbl-box">
+    <ElTable :data="list" border height="100%" empty-text="还没有收款记录" :row-class-name="({ row }) => (row.void ? 'row-void' : '')">
       <ElTableColumn label="收款编号" width="160"><template #default="{ row }">{{ row.no }}<div class="muted">登记 {{ row.time.slice(0, 16) }} · {{ row.by }}</div></template></ElTableColumn>
       <ElTableColumn label="类型" width="70" align="center">
         <template #default="{ row }"><ElTag size="small" :type="row.kind === 'writeoff' ? 'warning' : 'success'">{{ row.kind === 'writeoff' ? '销账' : '收款' }}</ElTag></template>
       </ElTableColumn>
       <ElTableColumn label="客户" min-width="160"><template #default="{ row }">{{ nameOf(row.account) }}</template></ElTableColumn>
       <ElTableColumn prop="date" label="到账日期" width="110" />
-      <ElTableColumn label="金额" width="110" align="right"><template #default="{ row }"><b>{{ usd(row.usd) }}</b></template></ElTableColumn>
+      <ElTableColumn label="金额" width="110" align="right"><template #default="{ row }"><b :class="{ strike: row.void }">{{ usd(row.usd) }}</b></template></ElTableColumn>
       <ElTableColumn label="方式 / 流水号 / 原因" min-width="180">
         <template #default="{ row }">
           <div>{{ row.kind === 'writeoff' ? row.note : row.method || '—' }}</div>
@@ -46,10 +50,12 @@
             <ElButton v-if="row.kind !== 'writeoff'" link type="primary" @click="emit('pay', { account: row.account, edit: row.id })">改核销</ElButton>
             <ElButton link type="danger" @click="del(row)">作废</ElButton>
           </template>
+          <ElTag v-else size="small" type="info" effect="plain">已作废</ElTag>
         </template>
       </ElTableColumn>
     </ElTable>
-    <div class="tip">收款不能改金额，登记错了就作废重登（作废后它的核销一起撤掉，账单恢复未付）。销账用于电汇手续费、尾款抹零等收不回的差额，只能对应一张账单。</div>
+    </div>
+    <div class="tip fix">收款不能改金额，登记错了就作废重登（作废后它的核销一起撤掉，账单恢复未付）。销账用于电汇手续费、尾款抹零等收不回的差额，只能对应一张账单。</div>
   </div>
 </template>
 
@@ -88,9 +94,11 @@
 <style scoped>
   .muted { color: var(--el-text-color-placeholder); font-size: 12px; }
   .bad { color: var(--el-color-danger); font-size: 12px; }
-  .mini { width: 28px; height: 28px; margin: 2px 4px 0 0; border-radius: 3px; }
+  .mini { width: 28px; height: 28px; margin: 2px 4px 0 0; border-radius: var(--qf-r-tag); }
   .al { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
   .al.pre { color: var(--el-color-warning); }
-  .tip { margin-top: 10px; font-size: 12px; color: var(--el-text-color-secondary); }
-  :deep(.row-void) { color: var(--el-text-color-placeholder); }
+  /* 作废的行：整行灰底灰字、金额删除线（12-07，原来只多一行红字不明显） */
+  :deep(.row-void > td) { background: var(--el-fill-color-lighter) !important; color: var(--el-text-color-placeholder); }
+  :deep(.row-void .el-tag) { opacity: 0.6; }
+  .strike { text-decoration: line-through; }
 </style>

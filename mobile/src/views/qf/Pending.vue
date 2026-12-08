@@ -6,7 +6,7 @@
   <div class="page">
     <van-nav-bar title="账号审核中" fixed placeholder />
     <div class="box">
-      <van-icon name="clock-o" size="64" color="#ff7d00" />
+      <van-icon name="clock-o" size="64" color="var(--primary-color)" />
       <template v-if="refused">
         <h2>您的注册申请未通过</h2>
         <p>原因：{{ store.user?.refuseReason || '未填写' }}<br />如有疑问请联系奇峰业务人员。</p>

@@ -12,7 +12,14 @@
     <span>{{ cur.short }}</span>
     <van-icon name="arrow-down" size="10" />
   </div>
-  <van-cell v-else icon="globe-o" title="语言 / Language" :value="cur.label" is-link @click="show = true" />
+  <!-- Vant 没有地球图标（globe-o 不存在，之前一直没显示），用线框 SVG 放进 icon 插槽，样式同 .van-cell__left-icon -->
+  <van-cell v-else title="语言 / Language" :value="cur.label" is-link @click="show = true">
+    <template #icon>
+      <svg class="van-cell__left-icon lang-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18" />
+      </svg>
+    </template>
+  </van-cell>
 
   <van-action-sheet
     v-model:show="show"
@@ -41,7 +48,7 @@ const lang = ref(localStorage.getItem(KEY) || 'zh-CN')
 const cur = computed(() => LANGS.find((l) => l.value === lang.value) || LANGS[0])
 const show = ref(false)
 const actions = computed(() =>
-  LANGS.map((l) => ({ name: l.label, value: l.value, color: l.value === lang.value ? '#1171F8' : undefined, subname: l.value === lang.value ? '当前 / Current' : '' }))
+  LANGS.map((l) => ({ name: l.label, value: l.value, color: l.value === lang.value ? 'var(--primary-color)' : undefined, subname: l.value === lang.value ? '当前 / Current' : '' }))
 )
 const pick = (a) => {
   lang.value = a.value
@@ -51,6 +58,8 @@ const pick = (a) => {
 </script>
 
 <style scoped>
+/* 和 Vant 字体图标一样 20 见方（全局 .van-cell__left-icon 只给了字号） */
+.lang-ic { width: 20px; height: 20px; flex: none; align-self: center; }
 .lang-btn {
   display: inline-flex;
   align-items: center;

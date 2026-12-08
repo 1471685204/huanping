@@ -10,16 +10,17 @@
   // 按钮粗度
   --el-font-weight-primary: 400 !important;
 
-  --el-component-custom-height: 34px !important;
+  // 控件高度、圆角改取 UI 规范 V3 变量（原 34px、按 --custom-radius 公式计算）
+  --el-component-custom-height: var(--qf-h-ctrl) !important;
 
   --el-component-size: var(--el-component-custom-height) !important;
 
   // 边框、按钮圆角...
-  --el-border-radius-base: calc(var(--custom-radius) / 3 + 2px) !important;
+  --el-border-radius-base: var(--qf-r-ctrl) !important;
 
-  --el-border-radius-small: calc(var(--custom-radius) / 3 + 4px) !important;
-  --el-messagebox-border-radius: calc(var(--custom-radius) / 3 + 4px) !important;
-  --el-popover-border-radius: calc(var(--custom-radius) / 3 + 4px) !important;
+  --el-border-radius-small: var(--qf-r-ctrl) !important;
+  --el-messagebox-border-radius: var(--qf-r-card) !important;
+  --el-popover-border-radius: var(--qf-r-block) !important;
 
   .region .el-radio-button__original-radio:checked + .el-radio-button__inner {
     color: var(--main-color);
@@ -123,8 +124,7 @@ html.dark .el-card {
 }
 
 .el-dialog {
-  border-radius: 100px !important;
-  border-radius: calc(var(--custom-radius) / 1.2 + 2px) !important;
+  border-radius: var(--qf-r-card) !important; // UI 规范 V3：弹窗圆角 12
   overflow: hidden;
   margin: auto !important;
   max-height: 90vh;
@@ -205,7 +205,7 @@ html.dark .el-card {
 // 修改 el-dropdown 样式
 .el-dropdown-menu {
   padding: 6px !important;
-  border-radius: 10px !important;
+  border-radius: var(--qf-r-block) !important;
   border: none !important;
 
   .el-dropdown-menu__item {
@@ -296,8 +296,9 @@ html.dark .el-card {
 }
 
 // 表格操作列 link 按钮间距（is-link 是实际 class）
+// 去掉 !important：竖排操作列（.ops）需要把间距归零
 .el-table .cell .el-button.is-link + .el-button.is-link {
-  margin-left: 8px !important;
+  margin-left: 8px;
 }
 
 // 列表项 item-actions 内 link 按钮间距
@@ -310,8 +311,9 @@ html.dark .el-card {
   font-weight: 500;
   transition: all 0s !important;
 
+  // UI 规范 V3：标签高 20（原 26 !important，业务页面的小标签改不动）
   &.el-tag--default {
-    height: 26px !important;
+    height: 20px;
   }
 }
 
@@ -384,7 +386,7 @@ html.dark .el-card {
 
 .el-checkbox {
   .el-checkbox__inner {
-    border-radius: 2px !important;
+    border-radius: var(--qf-r-tag) !important; // UI 规范 V3：勾选框圆角 4（原 2）
   }
 }
 
@@ -664,10 +666,12 @@ html.dark .el-card {
   // 表头背景色和高度
   .el-table__header-wrapper {
     .el-table__header {
+      // UI 规范 V3：表头色、高度改取 token。原来写死 #f1f1f4 / 46px 且带 !important，
+      // 业务页面怎么改表头都被它盖住；这里去掉 !important，页面可以按需覆盖（如子表白底表头）
       th {
-        background-color: var(--art-gray-200) !important;
-        height: 46px !important;
-        color: var(--art-text-gray-1000) !important;
+        height: var(--qf-h-th);
+        color: var(--qf-text-1);
+        background-color: var(--qf-bg-th);
       }
     }
   }

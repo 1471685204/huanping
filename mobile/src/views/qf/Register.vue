@@ -15,7 +15,7 @@
     </van-tabs>
     <van-form ref="formRef" @submit="onSubmit">
       <van-cell-group inset title="账号信息">
-        <PhoneField v-if="type === 'phone'" v-model="f.phone" v-model:country="f.country" name="phone" label="手机号" :rules="phoneRules" />
+        <PhoneField v-if="type === 'phone'" v-model="f.phone" v-model:country="f.country" scope="reg" name="phone" label="手机号" :rules="phoneRules" />
         <van-field v-else v-model.trim="f.email" name="email" type="email" label="邮箱" placeholder="任意邮箱，如 name@gmail.com" clearable :rules="emailRules" />
         <van-field v-model="f.code" type="digit" :maxlength="CODE_LEN" label="验证码" :placeholder="`${CODE_LEN} 位数字（演示 ${DEMO_CODE}）`" :rules="codeRules">
           <template #button>
@@ -34,7 +34,7 @@
         <van-field v-model="f.contact" label="联系人" placeholder="请输入联系人" :rules="[{ required: true, message: '请填写联系人' }]" />
         <!-- 手机号注册：登录手机号即联系电话、所选国家即所在国家，后台自动保存，这里不再展示 -->
         <!-- 邮箱注册：联系电话单独填，所在国家取联系电话选的国家，同样不单独展示 -->
-        <PhoneField v-if="type === 'email'" v-model="f.phone" v-model:country="f.country" name="contactPhone" label="联系电话" :rules="phoneRules" />
+        <PhoneField v-if="type === 'email'" v-model="f.phone" v-model:country="f.country" scope="reg" name="contactPhone" label="联系电话" :rules="phoneRules" />
       </van-cell-group>
       <div class="btn"><van-button round block type="primary" native-type="submit">提交注册</van-button></div>
     </van-form>
@@ -42,12 +42,13 @@
 </template>
 
 <script setup>
-import { reactive, ref, computed } from 'vue'
+import { reactive, ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import { useDemoStore } from '@/stores/demoStore'
 import PhoneField from '@/components/Common/PhoneField.vue'
 import { getCountry } from '@/mock/dialCodes'
+import { regCountries } from '../../../../shared/qfRegions.js'
 import { CODE_LEN, DEMO_CODE, phoneRules, emailRules, codeRules, pwdRules, fullPhone, useCodeSender } from '@/utils/account'
 
 const router = useRouter()
@@ -56,6 +57,10 @@ const formRef = ref()
 const type = ref('phone')
 const f = reactive({ phone: '', email: '', country: '尼日利亚', code: '', pwd: '', company: '', contact: '' })
 const dial = computed(() => getCountry(f.country).dial)
+// 默认尼日利亚；后台关了它的注册时，换成第一个开放注册的国家（12-07）
+watch(() => regCountries(store.state), (list) => {
+  if (list.length && !list.some((c) => c.name === f.country)) f.country = list[0].name
+}, { immediate: true })
 const { count, send } = useCodeSender()
 
 // 只校验账号这一个字段，通过后再发验证码

@@ -7,24 +7,16 @@ import { CATALOG, CATEGORY_PARAMS, CATEGORY_TEMPLATES, detailExtra, catalogMedia
 import { normalizeOrder } from './qfOrder.js'
 import { backfillIds } from './qfIds.js'
 import { backfillFinance } from './qfFinance.js'
+import { defaultRegions } from './qfRegions.js'
 const DEMO_PWD = String(123456)
 /** 数据结构版本。改了初始数据格式就 +1，旧的 db.json 会自动重建（2：账号改为「区号 + 手机号」；3：待审核账号增加到 3 个） */
 export const SCHEMA = 36 // 36：所有演示商品都选了运费模板（运费模板必填，12-05 用户定）；35：订单加出库单 shipments（分批出库 / 发货）、部分出库状态，旧订单自动转换；34：重新触发补授信额度（33 升级时补额度代码还没生效，旧客户没补上）；33：客户加授信额度 creditLimit（演示：001 1.2 万、002 20 万）；32：商品加 createdAt、draft（草稿），演示数据多一个草稿；31：客户分组 customerGroups、产品可见范围 visibility；30：无规格产品转成一条规格、规格加库存预警值 warn、默认包装改通用字段 pack；29：运费改为按国家的运费模板 shipTemplates，产品存 shipTpl；去掉「是否跨境出口」；28：加工定制改为通用开关 customizable；27：适配车型改为通用字段（模板去掉「适用车型」，SH125 / YBR125 车型写全）；26：新增客户 APP 消息 msgs；25：新增品类参数模板 categoryTemplates；24：高压包 ② 补「是否跨境出口：否」；23：高压包 ② 规格名加「高压包」后缀；22：高压包扩到 5 个，照 1688 属性改名称、型号、参数、件重尺；21：高压包第 1 个换成 3 张实拍主图 + 视频封面；20：闪光器前 2 个照 1688 属性改为巴西三针/二针、6-12V 通用，加件重尺；19：闪光器第 1 个换成 5 张实拍主图 + 视频封面；18：继电器前 3 个改成无规格（点开直接看库存、填数量）；17：继电器字段照 1688 整理，第 2、3 个换成 Sea-Doo、Yamaha YFM660 启动继电器；16：继电器第 1 个换成 KTM 启动继电器 + 4 张实拍图；15：整流器 Honda SH125 实拍商品移到整流器第 1 个；14：整流器参数补全（调节电压、电压、功率、用途、颜色、重量等）；13：整流器 Honda SH125（31600-KTF-641）换成实拍主图 + 视频封面；12：点火器前 5 个规格图换成实拍图；11：点火器主图换成用户提供的 5 张实拍图 + 新视频封面；10：点火器加工定制改为「是」；9：点火器详情照 1688 增加加工定制、适用场景、包装方式、材质、件重尺（体积、重量），去掉跨境信息；4：已通过客户增加 auditLevel、auditTime；5：点火器增加款式等；6：改为 1688 式规格（真实型号）+ GY6 套件，去掉颜色和服务标签；7：参数只保留参考图字段、运费按个（perPiece）、主图换成用户图片；8：5 个品类换成按 1688 写法的商品名称和规格，同品类参数项统一
 export const CATEGORIES = ['点火器', '整流器', '继电器', '闪光器', '高压包']
 
 /**
- * 汇率：1 元人民币 = 多少当地货币（演示数值，正式环境后台维护，每天更新）
+ * 汇率、币种（2026-12-07 起）：移到 qfRegions.js，后台「国家/地区」页维护，存 db.regions
  * 运费、价格都按人民币存，APP 按客户所在国家换算显示
  */
-export const RATES = {
-  尼日利亚: { code: 'NGN', symbol: '₦', rate: 212 },
-  肯尼亚: { code: 'KES', symbol: 'KSh', rate: 18.1 },
-  埃及: { code: 'EGP', symbol: 'E£', rate: 6.8 },
-  巴西: { code: 'BRL', symbol: 'R$', rate: 0.79 },
-  阿根廷: { code: 'ARS', symbol: 'AR$', rate: 138 },
-  哥伦比亚: { code: 'COP', symbol: 'COL$', rate: 560 }
-}
-
 export const COUNTRIES = ['尼日利亚', '肯尼亚', '埃及', '巴西', '阿根廷', '哥伦比亚']
 /**
  * 运费模板初始数据（演示值，人民币）：默认运费 + 按国家单独设置；产品上用 shipTpl 选模板
@@ -174,6 +166,8 @@ export function seed() {
       { id: 3, text: '新客户 Abuja Motor Parts 注册，待审核', time: '2026-12-01 11:05:00', read: false }
     ],
     categories: [...CATEGORIES], countries: [...COUNTRIES], seq: 1,
+    // 国家/地区开关（开放注册、可售卖、排序、汇率），2026-12-07 加，见 qfRegions.js
+    regions: defaultRegions(),
     // 客户 APP 消息（出库提醒；对账提醒等 P1 对账做完再加）：{ 客户账号: [{ id, type, title, text, no, time, read }] }
     msgs: {},
     // 运费模板（按国家设运费，2026-12-04 用户定）：金额是演示值，人民币

@@ -481,6 +481,6 @@ onMounted(() => {
 .card-price {
   font-size: 16px;
   font-weight: bold;
-  color: var(--danger-color);
+  color: var(--price-color);
 }
 </style>

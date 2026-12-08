@@ -41,12 +41,63 @@
   padding-right: 16px !important;
 }
 /* 卡片内的展示行不画分割线（照 1688 确认订单页）；输入框行保留分割线方便分辨 */
-:root:root .van-cell-group--inset .van-cell:not(.van-field)::after {
+:root:root .van-cell-group--inset .van-cell:not(.van-field):not(.van-cell--clickable)::after {
   display: none;
 }
-/* 分组标题加粗 */
+/* v4 设置页式：可点的行之间 0.5px 淡线，线从文字起点开始（有图标时 16 + 20 + 12 = 48），右边到卡片边 */
+/* 带左图标的行（设置页式列表）不管能不能点都画线 */
+/* 选择器带 :not(.van-field) 是为了权重压过上一条；最后一行不画 */
+:root:root .van-cell-group--inset .van-cell--clickable:not(.van-field):not(:last-child)::after,
+:root:root .van-cell-group--inset .van-cell:has(.van-cell__left-icon):not(.van-field):not(:last-child)::after {
+  display: block;
+  right: 0;
+  border-color: var(--line-color);
+}
+:root:root .van-cell-group--inset .van-cell:has(.van-cell__left-icon):not(.van-field):not(:last-child)::after {
+  left: 48px;
+}
+/* 左侧线框图标：20、正文黑色，和文字间距 12 */
+:root:root .van-cell__left-icon {
+  font-size: 20px;
+  color: var(--text-primary);
+  margin-right: 12px;
+  height: 22px;
+  line-height: 22px;
+}
+/* 行尾箭头 14，占位灰 */
+:root:root .van-cell__right-icon {
+  font-size: 14px;
+  height: 22px;
+  line-height: 22px;
+  margin-left: 4px;
+}
+:root:root .van-cell__value {
+  font-size: 13px;
+}
+/* 分组标题：v4 在卡片外，13 常规二级灰（不加粗） */
 :root:root .van-cell-group__title {
+  font-weight: 400;
+}
+
+/* ==================== NavBar / Tabs / Tabbar（v4 第 3 节） ==================== */
+/* 导航栏白底不画线 */
+:root:root .van-nav-bar::after,
+:root:root .van-nav-bar.van-hairline--bottom::after {
+  border-bottom-width: 0;
+}
+:root:root .van-nav-bar__title {
   font-weight: 600;
+}
+/* Tab 选中加粗，短条圆角 2 */
+:root:root .van-tab--active {
+  font-weight: 600;
+}
+:root:root .van-tabs__line {
+  border-radius: 2px;
+}
+/* 开关滑块阴影照 iOS */
+:root:root .van-switch__node {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
 }
 
 /* ==================== DropdownMenu 组件样式 ==================== */
@@ -138,3 +189,6 @@
 :root:root .van-toast__text {
   color: #fff !important;
 }
+
+/* v4：导航栏右侧文字按钮（如「管理」）15，和列表正文一档 */
+:root:root .van-nav-bar__text { font-size: 15px; }

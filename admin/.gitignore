@@ -11,6 +11,11 @@ dist-ssr/
 src/**/*.js
 src/**/*.js.map
 !src/assets/icons/system/iconfont.js
+# 手写的业务 .js（不是编译产物），漏了后台会白屏
+!src/utils/qfSync.js
+!src/views/qf/customer/limited.js
+!src/views/qf/order/logs.js
+!src/views/qf/product/shelfConfirm.js
 *.tsbuildinfo
 
 # 环境变量：仅放行 CI 生产构建需要的 .env 和 .env.production（VITE_ 变量本就打包进客户端，非服务端密钥）

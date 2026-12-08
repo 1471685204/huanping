@@ -3,8 +3,7 @@
   先在这里建模板、按国家配运费，再到商品编辑页「包装与发货」选模板；APP 按客户收货国家取运费
 -->
 <template>
-  <div class="page">
-    <RoleBar />
+  <div class="page qf-page">
     <ElCard shadow="never">
       <div class="h">
         <span>运费模板</span>
@@ -36,7 +35,7 @@
       </ElTable>
       <div class="tip">运费是演示值（人民币）。APP 按客户收货地址的国家取运费，没单独设置的国家用默认运费；设了「不发货」的国家，客户能看到商品但不能下单。</div>
     </ElCard>
-    <ElDialog v-model="dlg" :title="dlgTitle" width="760px">
+    <ElDialog v-model="dlg" class="qf-dialog" :title="dlgTitle" width="760px">
       <ElForm label-width="96px">
         <ElRow :gutter="12">
           <ElCol :span="12"><ElFormItem label="模板名称">
@@ -97,7 +96,6 @@
   import { ref, reactive, computed } from 'vue'
   import { ElMessage, ElMessageBox } from 'element-plus'
   import { useQfStore, COUNTRIES } from '@/store/modules/qfDemo'
-  import RoleBar from '../RoleBar.vue'
 
   defineOptions({ name: 'QfShipTemplate' })
   const qf = useQfStore()

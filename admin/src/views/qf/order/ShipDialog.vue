@@ -3,7 +3,7 @@
   选填出库 / 装箱照片、箱数、毛重、给客户的说明；保存生成一张出库单
 -->
 <template>
-  <ElDialog :model-value="modelValue" :title="`确认出库 ${o.no}`" width="720px" @update:model-value="(v) => emit('update:modelValue', v)">
+  <ElDialog :model-value="modelValue" class="qf-dialog" :title="`确认出库 ${o.no}`" width="720px" @update:model-value="(v) => emit('update:modelValue', v)">
     <ElAlert type="info" :closable="false" show-icon class="mb"
       title="按实际装车的数量填。只出一部分时，剩下的留在订单里，下次再出库；本次不出的行填 0" />
     <ElTable :data="rows" border size="small">

@@ -40,7 +40,7 @@ const open = (m) => {
 <style scoped>
 .page { min-height: 100vh; background: var(--bg-page); }
 .all { font-size: 14px; color: var(--primary-color); }
-.msg { display: flex; gap: 8px; background: #fff; margin: 12px 12px 0; border-radius: 8px; padding: 12px; }
+.msg { display: flex; gap: 8px; background: #fff; margin: 12px 12px 0; border-radius: var(--radius-card); border: 1px solid var(--line-color); padding: 12px; }
 .dot { width: 6px; height: 6px; border-radius: 50%; flex: none; margin-top: 8px; background: transparent; }
 .dot.on { background: var(--danger-color); }
 .body { flex: 1; min-width: 0; }

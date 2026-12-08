@@ -19,6 +19,6 @@
 
 <style scoped>
   .req { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
-  .mini { width: 32px; height: 32px; vertical-align: middle; border-radius: 3px; }
+  .mini { width: 32px; height: 32px; vertical-align: middle; border-radius: var(--qf-r-tag); }
   .muted { color: var(--el-text-color-placeholder); font-size: 12px; }
 </style>

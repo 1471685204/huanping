@@ -43,12 +43,15 @@
 </script>
 
 <style scoped>
-  .role-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 12px; background: var(--el-fill-color-light); border-radius: 6px; flex-wrap: wrap; }
+  /* 12-06 起放在顶部栏右侧（art-header-bar），一行紧凑排列，不再占页面内容区 */
+  .role-bar { display: flex; align-items: center; gap: 8px; margin-right: 12px; padding: 0; white-space: nowrap; }
   .lbl { font-size: 13px; color: var(--el-text-color-secondary); }
   .tip { font-size: 12px; color: var(--el-text-color-placeholder); }
-  .low { margin-left: auto; }
+  .low { margin-left: 4px; }
   .low + .bell { margin-left: 0; }
-  .bell { margin-left: auto; }
+  /* 顶栏宽度不够时先藏掉说明文字 */
+  @media (max-width: 1400px) { .tip { display: none; } }
+  .bell { margin-left: 4px; }
   .notice { padding: 10px 0; border-bottom: 1px solid var(--el-border-color-lighter); }
   .notice.read { opacity: 0.5; }
   .t { font-size: 12px; color: var(--el-text-color-secondary); }

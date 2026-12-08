@@ -8,10 +8,11 @@ import { defineStore } from 'pinia'
 import { reactive, computed, watch } from 'vue'
 import { createSync, api } from '@/utils/qfSync'
 import { seed } from '../../../../shared/qfSeed'
-import { availOf, lockStock, shipStock, addStock, skuOf } from '../../../../shared/qfStock'
+import { availOf, lockStock, shipStock, addStock, skuOf, stockState } from '../../../../shared/qfStock'
 import { leftOf, refreshShipStatus, shipmentQty } from '../../../../shared/qfOrder'
 import { assignIds } from '../../../../shared/qfIds'
 import { syncBill } from '../../../../shared/qfFinance'
+import { stateOf, stateMsg } from '../../../../shared/qfAccountState.js'
 import { financeActions } from './qfFinanceActions'
 import { logisticsActions } from './qfLogisticsActions'
 
@@ -23,7 +24,8 @@ export const ORDER_STATUS = {
   // 2026-12-05：shipped 改叫「已出库」；支持分批出库，加 partial 部分出库（见 shared/qfOrder.js）
   approved: { text: '仓库确认', type: 'primary' },
   partial: { text: '部分出库', type: 'warning' },
-  shipped: { text: '已出库', type: 'warning' },
+  // 12-07：已出库原来也是橙色，和待审核分不开；改成蓝色描边（effect: plain），和实心蓝的「仓库确认」也分开
+  shipped: { text: '已出库', type: 'primary', effect: 'plain' },
   sent: { text: '已发货', type: 'success' },
   cancelled: { text: '已取消', type: 'info' },
   rejected: { text: '已驳回', type: 'danger' }
@@ -38,8 +40,8 @@ export const ROLES = {
   finance: { name: '财务', perms: ['orderView', 'customerView', 'finance'] }
 }
 
-const COLORS = ['#1171F8', '#00a870', '#ff7d00', '#7b61ff', '#f53f3f']
-export const ph = (text, bg = '#1171F8') =>
+const COLORS = ['#165DFF', '#00a870', '#ff7d00', '#7b61ff', '#f53f3f']
+export const ph = (text, bg = '#165DFF') =>
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="${bg}"/><text x="150" y="160" font-size="30" fill="#fff" text-anchor="middle" font-family="sans-serif">${text}</text></svg>`
@@ -193,7 +195,8 @@ export const useQfStore = defineStore('qfAdmin', () => {
   const lowStock = computed(() =>
     // 草稿还没发布、没入过库，不算库存不足
     s.products.filter((p) => !p.draft).flatMap((p) =>
-      (p.skus || []).filter((k) => k.warn > 0 && k.stock - (k.locked || 0) < k.warn).map((k) => ({ p, k, avail: k.stock - (k.locked || 0) }))
+      // 12-07 统一规则（shared/qfStock.js stockState）：无货 + 低于预警都算，和库存管理列表一致
+      (p.skus || []).filter((k) => stockState(k) !== 'ok').map((k) => ({ p, k, avail: k.stock - (k.locked || 0) }))
     )
   )
 
@@ -235,7 +238,8 @@ export const useQfStore = defineStore('qfAdmin', () => {
       订单已修改: '业务员修改了订单',
       订单退回确认: '订单退回业务员重新确认',
       订单部分出库: '部分货物已出仓，其余的仓库继续备货',
-      订单已出库: '货物已全部出仓，正在交接货代',
+      // 12-07：快递单也走这条，不写「交接货代」
+      订单已出库: '货物已全部出仓，正在安排发货',
       出库已撤销: '仓库撤销了一次出库',
       订单剩余已取消: '订单有调整',
       订单部分发货: '部分货物已发出，可在订单详情查看提单号',
@@ -436,5 +440,23 @@ export const useQfStore = defineStore('qfAdmin', () => {
     }
   })
 
-  return { s, ready, online, loaded, reset, can, getProduct, avail, saveProduct, removeProduct, importProducts, stockBatch, lowStock, pendingCustomers, auditCustomer, unread, getOrder, approveOrder, addRemark, editOrder, backToPending, closeOrder, shipOrder, undoShipment, closeRest, log, ...lgs, ...fin }
+  // ---------- 客户账户状态（12-07）：正常 / 暂停下单 / 停用，手动切换 ----------
+  /**
+   * 改客户账户状态：记一条状态记录，给客户发 APP 消息（原因只记在后台，不发给客户）
+   * @param c 客户（qf.s.customers 里的对象）
+   * @param to 新状态 active / hold / disabled
+   * @param reason 原因，暂停、停用时必填
+   */
+  const setAccountState = (c, to, reason = '') => {
+    const from = stateOf(c)
+    if (from === to) return
+    c.accountState = to
+    c.stateLogs = [{ time: now(), from, to, reason, by: ROLES[s.role].name }, ...(c.stateLogs || [])]
+    const m = stateMsg(to)
+    if (!s.msgs) s.msgs = {}
+    if (!s.msgs[c.account]) s.msgs[c.account] = []
+    s.msgs[c.account].unshift({ id: Date.now(), type: 'account', title: m.title, text: m.text, no: '', time: now(), read: false })
+  }
+
+  return { s, ready, online, loaded, reset, can, setAccountState, getProduct, avail, saveProduct, removeProduct, importProducts, stockBatch, lowStock, pendingCustomers, auditCustomer, unread, getOrder, approveOrder, addRemark, editOrder, backToPending, closeOrder, shipOrder, undoShipment, closeRest, log, ...lgs, ...fin }
 })

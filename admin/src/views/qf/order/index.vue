@@ -5,30 +5,37 @@
   商品超过 2 种时默认只显示前 2 种，点「展开」看全部
 -->
 <template>
-  <div class="page">
-    <RoleBar />
-    <ElCard shadow="never">
-      <ElTabs v-model="tab">
+  <!-- 12-07 用户定：整页固定一屏高，页签、搜索、表头固定在上面，只有订单列表滚动 -->
+  <div class="page qf-page fill">
+    <ElCard shadow="never" class="card">
+      <h1 class="qf-title fix">订单管理</h1>
+      <ElTabs v-model="tab" class="fix">
         <ElTabPane label="全部" name="all" />
-        <ElTabPane v-for="k in TAB_KEYS" :key="k" :label="`${ORDER_STATUS[k].text} (${cnt(k)})`" :name="k" />
+        <ElTabPane v-for="k in TAB_KEYS" :key="k" :label="`${ORDER_STATUS[k].text} ${cnt(k)}`" :name="k" />
       </ElTabs>
-      <ElForm inline>
-        <ElFormItem label="关键词"><ElInput v-model="kw" placeholder="订单编号 / 客户 / 商品名称 / 货号 / 规格 / SKU ID" clearable style="width: 360px" /></ElFormItem>
+      <ElForm inline class="fix">
+        <ElFormItem label="关键词"><ElInput v-model="kw" placeholder="订单编号 / 客户 / 商品名称 / 货号 / 规格 / SKU ID" clearable style="width: 340px" /></ElFormItem>
+        <!-- 下单时间筛选（12-07）：B2B 常按月查单 -->
+        <ElFormItem label="下单时间">
+          <ElDatePicker v-model="range" type="daterange" value-format="YYYY-MM-DD" range-separator="至" start-placeholder="开始" end-placeholder="结束" :shortcuts="SHORTCUTS" style="width: 260px" />
+        </ElFormItem>
         <ElFormItem v-if="qf.can('print')">
-          <ElButton type="primary" plain :disabled="!sel.length" @click="print('confirm')">批量打印确认单</ElButton>
-          <ElButton type="primary" plain :disabled="!sel.length" @click="print('pick')">批量打印拣货单</ElButton>
-          <ElButton type="primary" plain :disabled="!sel.length" @click="print('pack')">批量打印装箱单</ElButton>
+          <!-- 批量操作用次按钮（白底灰边），和商品列表的批量上下架一致（UI 规范 V3 5.1） -->
+          <ElButton :disabled="!sel.length" @click="print('confirm')">批量打印确认单{{ selTxt }}</ElButton>
+          <ElButton :disabled="!sel.length" @click="print('pick')">拣货单{{ selTxt }}</ElButton>
+          <ElButton :disabled="!sel.length" @click="print('pack')">装箱单{{ selTxt }}</ElButton>
         </ElFormItem>
       </ElForm>
 
-      <!-- 表头：和下面每张订单的列宽对齐 -->
-      <div class="thead">
+      <!-- 表头：和下面每张订单的列宽对齐；固定不滚 -->
+      <div class="thead fix">
         <div class="c-goods"><ElCheckbox :model-value="allOn" :indeterminate="!allOn && sel.length > 0" :disabled="!list.length" @change="toggleAll" /><span class="ml">商品</span></div>
         <div class="c-qty">数量</div>
         <div class="c-amt">订单金额</div>
         <div class="c-st">状态</div>
         <div class="c-op">操作</div>
       </div>
+      <div class="scroll">
       <ElEmpty v-if="!list.length" description="没有符合条件的订单" />
 
       <div v-for="o in list" :key="o.no" class="order" :class="{ on: sel.includes(o.no) }">
@@ -39,8 +46,12 @@
           <span class="o-no">订单编号 <a class="o-link" @click="go(o)">{{ o.no }}</a></span>
           <span class="muted">下单 {{ o.time }}</span>
           <span class="o-cust">{{ o.company }}</span>
-          <ElTag size="small" :type="o.level === 'vip' ? 'warning' : 'info'">{{ o.level === 'vip' ? 'VIP' : '普通' }}</ElTag>
-          <ElTag v-if="hasReq(o)" type="danger" size="small" effect="plain">有定制</ElTag>
+          <!-- 12-07：普通客户是大多数，不再每张都标；只标 VIP -->
+          <ElTag v-if="o.level === 'vip'" size="small" type="warning">VIP</ElTag>
+          <!-- 规范 6.9：「有定制」用克制的浅色标签，不和金额红字抢视觉 -->
+          <ElTag v-if="hasReq(o)" type="primary" size="small" effect="light">有定制</ElTag>
+          <!-- 客户被暂停下单 / 停用（12-07）：列表上也提醒 -->
+          <ElTag v-if="custState(o) !== 'active'" type="warning" size="small" effect="plain">已{{ stateLabel(custState(o)) }}</ElTag>
         </div>
         <div class="o-body">
           <!-- 商品：按商品分组，每个规格一行 -->
@@ -70,7 +81,7 @@
             <div v-if="o.shipFee != null" class="muted" :class="{ zero: !(o.shipFee > 0) }">含运费 ¥{{ o.shipFee.toFixed(2) }}</div>
           </div>
           <div class="c-st">
-            <ElTag :type="ORDER_STATUS[o.status].type">{{ ORDER_STATUS[o.status].text }}</ElTag>
+            <ElTag :type="ORDER_STATUS[o.status].type" :effect="ORDER_STATUS[o.status].effect || 'light'">{{ ORDER_STATUS[o.status].text }}</ElTag>
             <div v-if="o.status === 'partial'" class="muted mt4">已出库 {{ shippedQty(o) }} / {{ qtyOf(o) }}</div>
           </div>
           <!-- 操作只放一个按钮（12-05 用户定）：都进同一个详情页，文字按「状态 + 当前角色能做什么」变，告诉用户这张单轮到谁做什么 -->
@@ -78,6 +89,7 @@
             <ElButton :type="opOf(o).todo ? 'primary' : 'default'" :plain="!opOf(o).todo" size="small" @click="go(o)">{{ opOf(o).text }}</ElButton>
           </div>
         </div>
+      </div>
       </div>
     </ElCard>
   </div>
@@ -89,11 +101,11 @@
   import { useRouter } from 'vue-router'
   import { ElMessage } from 'element-plus'
   import { useQfStore, ORDER_STATUS } from '@/store/modules/qfDemo'
-  import RoleBar from '../RoleBar.vue'
   import { PRINTABLE } from './actions'
   import { stageOf } from '../../../../../shared/qfLogistics.js'
   import { groupItems } from './group'
   import { shippedQty, orderQty as qtyOf } from '../../../../../shared/qfOrder.js'
+  import { stateOf, stateLabel } from '../../../../../shared/qfAccountState.js'
 
   defineOptions({ name: 'QfOrderList' })
   const qf = useQfStore()
@@ -116,7 +128,8 @@
     const st = (o.shipments || []).map((sh) => stageOf(sh).key)
     if (o.status === 'pending' && qf.can('order')) return { text: '审核', todo: true }
     if (['approved', 'partial'].includes(o.status) && qf.can('ship')) return { text: '出库', todo: true }
-    if (st.includes('wait') && (qf.can('ship') || qf.can('order'))) return { text: '交接', todo: true }
+    // 12-07 用户：「交接」改叫「登记物流」
+    if (st.includes('wait') && (qf.can('ship') || qf.can('order'))) return { text: '登记物流', todo: true }
     if (st.includes('handed') && qf.can('order')) return { text: '补提单号', todo: true }
     return { text: '详情', todo: false }
   }
@@ -126,9 +139,20 @@
   const hit = (o, k) =>
     o.no.includes(k) || o.company.toLowerCase().includes(k.toLowerCase()) ||
     o.items.some((i) => [i.name, i.code, i.skuName, i.spec, sidOf(i)].some((v) => String(v || '').toLowerCase().includes(k.toLowerCase())))
+  // 下单时间范围（含首尾两天）；time 格式 'YYYY-MM-DD hh:mm:ss'，取前 10 位比较
+  const range = ref(null)
+  const inRange = (o) => !range.value?.length || (o.time.slice(0, 10) >= range.value[0] && o.time.slice(0, 10) <= range.value[1])
+  const SHORTCUTS = [
+    { text: '本月', value: () => { const d = new Date(); return [new Date(d.getFullYear(), d.getMonth(), 1), d] } },
+    { text: '上月', value: () => { const d = new Date(); return [new Date(d.getFullYear(), d.getMonth() - 1, 1), new Date(d.getFullYear(), d.getMonth(), 0)] } },
+    { text: '近 30 天', value: () => { const d = new Date(); return [new Date(d.getTime() - 29 * 864e5), d] } }
+  ]
   const list = computed(() =>
-    qf.s.orders.filter((o) => (tab.value === 'all' || o.status === tab.value) && (!kw.value.trim() || hit(o, kw.value.trim())))
+    qf.s.orders.filter((o) => (tab.value === 'all' || o.status === tab.value) && inRange(o) && (!kw.value.trim() || hit(o, kw.value.trim())))
   )
+  const selTxt = computed(() => (sel.value.length ? `（${sel.value.length}）` : ''))
+  // 客户账户状态（暂停下单 / 停用时订单头提醒）
+  const custState = (o) => stateOf(qf.s.customers.find((c) => c.account === o.account))
   // 换页签 / 搜索后，看不到的订单不再算选中
   watch(list, (l) => (sel.value = sel.value.filter((no) => l.some((o) => o.no === no))))
   const allOn = computed(() => list.value.length > 0 && list.value.every((o) => sel.value.includes(o.no)))
@@ -155,41 +179,48 @@
 </script>
 
 <style scoped>
-  .muted { color: var(--el-text-color-placeholder); font-size: 12px; }
+  .muted { color: var(--qf-text-3); font-size: var(--qf-fs-sm); }
   .ml { margin-left: 8px; }
   .mt4 { margin-top: 4px; }
-  /* 列宽：表头和每张订单共用 */
+  /* 整页固定一屏高（12-07 用户）：页签、搜索、表头固定，只有 .scroll 里的订单滚动 */
+  .fill { height: var(--art-full-height, calc(100vh - 120px)); display: flex; flex-direction: column; box-sizing: border-box; }
+  .card { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .card :deep(.el-card__body) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .fix { flex: none; }
+  .scroll { flex: 1; min-height: 0; overflow-y: auto; padding-right: 2px; }
+  /* 列宽：表头和每张订单共用；12-07 右边四列加宽，商品列让出空白 */
   .c-goods { flex: 1; min-width: 0; }
-  .c-qty { width: 130px; }
-  .c-amt { width: 130px; text-align: right; }
-  .c-st { width: 130px; text-align: center; }
-  .c-op { width: 110px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .c-qty { width: 150px; }
+  .c-amt { width: 150px; text-align: right; }
+  .c-st { width: 140px; text-align: center; }
+  .c-op { width: 120px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .c-op .el-button + .el-button { margin-left: 0; }
-  .thead { display: flex; align-items: center; padding: 10px 12px; margin-bottom: 12px; background: var(--el-fill-color-light); font-size: 13px; color: var(--el-text-color-secondary); }
-  /* 每张订单一块 */
-  .order { border: 1px solid var(--el-border-color-lighter); border-radius: 4px; margin-bottom: 12px; }
-  .order:hover { border-color: var(--el-color-primary-light-5); }
-  .order.on { border-color: var(--el-color-primary-light-3); }
-  .o-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 12px; background: var(--el-fill-color-lighter); font-size: 13px; }
-  .o-link { font-weight: 600; color: var(--el-color-primary); cursor: pointer; }
+  /* 表头：和表格表头一致，44 高浅灰底圆角 6，无描边（UI 规范 V3 5.4） */
+  .thead { display: flex; align-items: center; height: var(--qf-h-th); padding: 0 var(--qf-sp-3); margin-bottom: var(--qf-sp-3); background: var(--qf-bg-th); border-radius: var(--qf-r-ctrl); font-size: var(--qf-fs-sm); font-weight: 500; color: var(--qf-text-1); }
+  /* 每张订单一块：白底、浅分割线描边、圆角 8；悬停和勾选时描边变蓝 */
+  .order { overflow: hidden; border: 1px solid var(--qf-divider); border-radius: var(--qf-r-block); margin-bottom: var(--qf-sp-3); background: var(--qf-bg-card); }
+  .order:hover { border-color: var(--qf-primary-border); }
+  .order.on { border-color: var(--qf-primary); }
+  .o-head { display: flex; align-items: center; gap: var(--qf-sp-3); flex-wrap: wrap; padding: var(--qf-sp-2) var(--qf-sp-3); background: var(--qf-bg-th); border-bottom: 1px solid var(--qf-divider); font-size: var(--qf-fs-sm); color: var(--qf-text-2); }
+  .o-link { font-weight: 500; color: var(--ui-primary); cursor: pointer; }
   .o-link:hover { text-decoration: underline; }
-  .o-cust { font-weight: 600; }
+  .o-cust { font-weight: 500; color: var(--ui-text); }
   .o-body { display: flex; }
   .o-body > div { padding: 12px; }
-  .o-body > div + div { border-left: 1px solid var(--el-border-color-lighter); display: flex; flex-direction: column; justify-content: center; }
+  .o-body > div + div { border-left: 1px solid var(--ui-divider); display: flex; flex-direction: column; justify-content: center; }
   .o-body > .c-amt { align-items: flex-end; }
   .o-body > .c-st { align-items: center; }
-  /* 商品：一个商品一块，块之间细线 */
+  /* 商品：一个商品一块，块之间浅分割线 */
   .g { display: flex; gap: 12px; padding: 8px 0; }
   .g:first-child { padding-top: 0; }
-  .g + .g { border-top: 1px dashed var(--el-border-color-lighter); }
-  .g-img { width: 56px; height: 56px; border-radius: 4px; flex: none; }
+  .g + .g { border-top: 1px solid var(--ui-divider); }
+  .g-img { width: 56px; height: 56px; border-radius: var(--qf-r-ctrl); background: var(--qf-bg-th); flex: none; }
   .g-main { flex: 1; min-width: 0; }
-  .g-name { font-size: 14px; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sku { display: flex; justify-content: space-between; gap: 12px; max-width: 520px; font-size: 13px; line-height: 20px; }
-  .sku-n { font-weight: 600; }
-  .sku-p { color: var(--el-text-color-regular); white-space: nowrap; }
-  .more { padding-top: 8px; font-size: 13px; color: var(--el-color-primary); cursor: pointer; }
-  .amt { font-size: 15px; font-weight: 600; color: var(--el-color-danger); }
-  .zero { color: var(--el-color-danger); }
+  .g-name { font-size: var(--qf-fs-md); line-height: 22px; color: var(--qf-text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sku { display: flex; justify-content: space-between; gap: var(--qf-sp-3); max-width: 520px; font-size: var(--qf-fs-sm); line-height: 22px; color: var(--qf-text-2); }
+  .sku-n { color: var(--qf-text-1); }
+  .sku-p { color: var(--qf-text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .more { padding-top: var(--qf-sp-2); font-size: var(--qf-fs-sm); color: var(--qf-primary); cursor: pointer; }
+  .amt { font-size: var(--qf-fs-md); font-weight: 600; color: var(--qf-text-1); font-variant-numeric: tabular-nums; }
+  .zero { color: var(--ui-danger); }
 </style>
